@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "viesapi-client": "^1.2.6"
+  }
+}
