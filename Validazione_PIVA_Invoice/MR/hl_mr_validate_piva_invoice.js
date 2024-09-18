@@ -2,11 +2,11 @@
  * @NApiVersion 2.1
  * @NScriptType MapReduceScript
  */
-define(['N/log', 'N/runtime', './../../MODULE/SS_MODULE_V4', './../../../LIBRARIES/viesapi-javascript-client-1.2.6/lib/viesapiclient'],
+define(['N/log', 'N/https', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './../../../LIBRARIES/viesapi-javascript-client-1.2.6/lib/viesapiclient'*/],
     /**
      * @param {log} log
      */
-    (log, runtime, ss_module, VIESAPI) => {
+    (log, https, runtime, ss_module, /*VIESAPI*/) => {
         /**
          * Defines the function that is executed at the beginning of the map/reduce process and generates the input data.
          * @param {Object} inputContext
@@ -52,15 +52,39 @@ define(['N/log', 'N/runtime', './../../MODULE/SS_MODULE_V4', './../../../LIBRARI
             var res = JSON.parse(mapContext.value);
             log.debug('res', res.find(oI => oI['label'] === 'PIVA'));
             var piva = res.find(oI => oI['label'] === 'PIVA').value;
-            
+
+            try {
+                // Connessione tramite modulo https: inserisco le credenziali che mi fornisce il cliente:
+                // test_id:
+                // test_key: 
+                // L'ultimo parametro è la P.IVA: 
+                var url = "https://test_id:test_key@viesapi.eu/api-test/get/vies/euvat/BG202211464";
+                var headers = {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    'Authorization': 'Basic dGVzdF9pZDp0ZXN0X2tleQ=='
+                };
+                var response = https.get({
+                    url: url,
+                    headers: headers
+                });
+
+                // let jsonResponse = JSON.parse(response);
+                log.debug('risposta del servizio:', response);
+            } catch (e) {
+                log.debug('ERRORE connessione https.get:', e.message);
+            }
+
+
+
             // ------- CONNESSIONE AL SISTEMA VIAS -------- //
-            const viesapi = new VIESAPI.VIESAPIClient();
-            // Get current account status
-            viesapi.getAccountStatus().then((account) => {
-                log.debug('ACCOUNT:', account.toString());
-            }).catch((e) => {
-                log.debug('ACCOUNT ERROR:', e.message);
-            });
+            // const viesapi = new VIESAPI.VIESAPIClient();
+            // // Get current account status
+            // viesapi.getAccountStatus().then((account) => {
+            //     log.debug('ACCOUNT:', account.toString());
+            // }).catch((e) => {
+            //     log.debug('ACCOUNT ERROR:', e.message);
+            // });
 
             // // Get VIES data from VIES system
             // viesapi.getVIESData(piva).then((vies) => {
