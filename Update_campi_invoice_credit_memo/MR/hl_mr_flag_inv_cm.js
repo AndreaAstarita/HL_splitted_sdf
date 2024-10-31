@@ -2,11 +2,11 @@
  * @NApiVersion 2.1
  * @NScriptType MapReduceScript
  */
-define(['N/log', 'N/https', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './../../../LIBRARIES/viesapi-javascript-client-1.2.6/lib/viesapiclient'*/],
+define(['N/log', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './../../../LIBRARIES/viesapi-javascript-client-1.2.6/lib/viesapiclient'*/],
     /**
      * @param {log} log
      */
-    (log, https, runtime, ss_module, /*VIESAPI*/) => {
+    (log, record, runtime, ss_module, /*VIESAPI*/) => {
         /**
          * Defines the function that is executed at the beginning of the map/reduce process and generates the input data.
          * @param {Object} inputContext
@@ -23,7 +23,7 @@ define(['N/log', 'N/https', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './../
             var scriptObj = runtime.getCurrentScript();
             log.debug('SS di riferimento: ' + scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm' }));
             var ssRef = scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm' });
-            var resSSPiva = ss_module.ssResults(ssPivaInvoiceHead, []);
+            var resSSPiva = ss_module.ssResults(ssRef, []);
             // SS da utilizzare: customsearch_check_vat_inv_nc_header
             return resSSPiva;
         };
@@ -51,70 +51,128 @@ define(['N/log', 'N/https', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './../
             });
             var res = JSON.parse(mapContext.value);
             log.debug('res', res.find(oI => oI['label'] === 'INTERNAL ID'));
-            var recId = res.find(oI => oI['label'] === 'INTERNAL ID').value;
-            var recType = res.find(oI => oI['label'] === 'TYPE').value;
+            var recId = res.find(oI => oI['label'] === 'INTERNAL ID').value[0].value;
+            var recType = res.find(oI => oI['label'] === 'TYPE').value[0].text;
+            log.debug('recId - recType', recId + ' - ' + recType);
             try {
                 var rec = record.load({
                     type: recType,
-                    id: recId
+                    id: recId,
+                    isDynamic: true
                 });
-
+                log.debug('rec', rec);
                 // ottengo il document number
                 var docNum = rec.getValue({ fieldId: 'tranid' });
-
+                log.debug('docNum', docNum);
 
                 // Set department value
-                rec.setValue({fieldId: 'department',value: 3});
-                rec.setValue({fieldId: 'custbody_nexil_numb_flowref',value: 7});
-                rec.setValue({fieldId: 'custbody_nexil_numb_seqref',value: 7});
-                rec.setValue({fieldId: 'custbody_nexil_eleinv_doctype', value: 1});
-                rec.setValue({fieldId: 'cseg_hl_plan', value: 1});
-                rec.setValue({fieldId: 'cseg_hl_freq', value: 2});
-                rec.setValue({fieldId: 'cseg1', value: 1});
+                rec.setValue({ fieldId: 'customform', value: 329 });
+                rec.setValue({ fieldId: 'custbody_nexil_numb_flowref', value: 7 });
+                rec.setValue({ fieldId: 'custbody_nexil_numb_seqref', value: 7 });
+                rec.setValue({ fieldId: 'custbody_nexil_eleinv_doctype', value: 1 });
+                log.debug('prima degli items');
+                rec.setValue({ fieldId: 'custbody_nexil_numb_forcerenum', value: true });
+                rec.setValue({ fieldId: 'custbodycustbody_hl_da_elaborare', value: false });
 
-                
                 var nItems = rec.getLineCount({ sublistId: 'item' });
-
+                
                 // Nel caso la SS sia per linea avrò anche il campo di linea, poi vedo...
                 // Set values for each sublist item
                 for (var i = 0; i < nItems; i++) {
-                    rec.setSublistValue({
+                    rec.selectLine({
                         sublistId: 'item',
-                        fieldId: 'custcol_hl_flag_inv_cm',
-                        line: i,
-                        value: 'T'
+                        line: i
                     });
-                    rec.setSublistValue({
+                    log.debug({
+                        title: 'ho trovato la linea'
+                    });
+                    
+                    rec.setCurrentSublistValue({
                         sublistId: 'item',
-                        fieldId: 'custcol_hl_flag_inv_cm',
-                        line: i,
-                        value: 'T'
+                        fieldId: 'department',
+                        value: 3
                     });
+                    rec.setCurrentSublistValue({
+                        sublistId: 'item',
+                        fieldId: 'cseg1',
+                        value: 1,
+                    });
+                    rec.setCurrentSublistValue({
+                        sublistId: 'item',
+                        fieldId: 'cseg_hl_plan',
+                        value: 1,
+                    });
+                    rec.setCurrentSublistValue({
+                        sublistId: 'item',
+                        fieldId: 'cseg_hl_freq',
+                        value: 2,
+                    });
+                    
+                    rec.commitLine({
+                        sublistId: 'item',
+                        ignoreRecalc: true,
+                    });
+
+
+                    // rec.setSublistValue({
+                    //     sublistId: 'item',
+                    //     fieldId: 'department',
+                    //     line: i,
+                    //     value: 3
+                    // });
+                    // rec.setSublistValue({
+                    //     sublistId: 'item',
+                    //     fieldId: 'cseg1',
+                    //     line: i,
+                    //     value: 1
+                    // });
+                    // rec.setSublistValue({
+                    //     sublistId: 'item',
+                    //     fieldId: 'cseg_hl_plan',
+                    //     line: i,
+                    //     value: 1
+                    // });
+                    // rec.setSublistValue({
+                    //     sublistId: 'item',
+                    //     fieldId: 'cseg_hl_freq',
+                    //     line: i,
+                    //     value: 2
+                    // });
                 }
+                // flag che indica l'avvenuta elaborazione del record: 
+                // da mettere alla fine di ogni operazione per evitare che venga flaggato e vada in errore nei passaggi successivi.
+
                 rec.save();
                 log.debug('Record aggiornato con successo:', recId);
                 var esito = 'OK';
                 var err = '';
             } catch (e) {
                 var esito = 'KO';
-                log.error('errore aggiornamento record:', e.message);
-                var err = e.message;
+                log.error('errore aggiornamento record:', e);
+                var err = e;
             }
-            
+
+
             // Creo il record nel record type di errore:
-            var rec = create.load({
+            var recLog = record.create({
                 type: 'customrecord_logs_hl_mr_flag_inv_cm',
                 isDynamic: true
             });
+            log.debug('carico il recLog', recLog);
             // Set values for the record fields
-            rec.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_recid', value: recId });
-            rec.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_docnum', value: docNum });
-            rec.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_esito', value: esito });
-            rec.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_date', value: new Date() });
-            rec.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_err', value: err });
-            rec.save();
-
-
+            recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_recid', value: recId });
+            recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_docnum', value: docNum });
+            recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_esito', value: esito });
+            recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_date', value: new Date() });
+            recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_err', value: err });
+            log.debug('campo data del Log: ', recLog.getValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_date'}));
+            var idRecLog = recLog.save({
+                enableSourcing: true,
+                ignoreMandatoryFields: true
+            });
+            log.debug('salvo il recLog:', idRecLog);
+            // enableSourcing: true,
+            // ignoreMandatoryFields: true
         };
 
         /**
