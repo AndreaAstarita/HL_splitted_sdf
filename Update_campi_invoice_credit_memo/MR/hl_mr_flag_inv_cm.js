@@ -49,10 +49,16 @@ define(['N/log', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './..
                 title: 'key:<br>value:',
                 details: mapContext.key + '<br>' + mapContext.value
             });
+            var scriptObj = runtime.getCurrentScript();
+            log.debug('form Invoice: ' + scriptObj.getParameter({ name: 'custscript_hl_script_form_invoice' }));
+            var formInvoice = scriptObj.getParameter({ name: 'custscript_hl_script_form_invoice' });
+            log.debug('form Credi Memo: ' + scriptObj.getParameter({ name: 'custscript_hl_script_form_cm' }));
+            var formCreditMemo = scriptObj.getParameter({ name: 'custscript_hl_script_form_cm' });
+
             var res = JSON.parse(mapContext.value);
             log.debug('res', res.find(oI => oI['label'] === 'INTERNAL ID'));
             var recId = res.find(oI => oI['label'] === 'INTERNAL ID').value[0].value;
-            var recType = res.find(oI => oI['label'] === 'TYPE').value[0].text;
+            var recType = res.find(oI => oI['label'] === 'TYPE').value;
             log.debug('recId - recType', recId + ' - ' + recType);
             try {
                 var rec = record.load({
@@ -66,10 +72,14 @@ define(['N/log', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './..
                 log.debug('docNum', docNum);
 
                 // Set department value
-                rec.setValue({ fieldId: 'customform', value: 329 });
-                rec.setValue({ fieldId: 'custbody_nexil_numb_flowref', value: 7 });
+                if(recType==='invoice'){
+                    rec.setValue({ fieldId: 'customform', value: formInvoice });
+                }else if(recType==='creditmemo'){
+                    rec.setValue({ fieldId: 'customform', value: formCreditMemo });
+                }
+                rec.setValue({ fieldId: 'custbody_nexil_numb_flowref', value: 8 });
                 rec.setValue({ fieldId: 'custbody_nexil_numb_seqref', value: 7 });
-                rec.setValue({ fieldId: 'custbody_nexil_eleinv_doctype', value: 1 });
+                rec.setValue({ fieldId: 'custbody_nexil_eleinv_doctype', value: 3 });
                 log.debug('prima degli items');
                 rec.setValue({ fieldId: 'custbody_nexil_numb_forcerenum', value: true });
                 rec.setValue({ fieldId: 'custbodycustbody_hl_da_elaborare', value: false });
