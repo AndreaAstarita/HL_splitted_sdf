@@ -21,11 +21,18 @@ define(['N/log', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './..
          */
         const getInputData = (inputContext) => {
             var scriptObj = runtime.getCurrentScript();
-            log.debug('SS di riferimento: ' + scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm' }));
-            var ssRef = scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm' });
-            var resSSPiva = ss_module.ssResults(ssRef, []);
+            log.debug('SS di riferimento ITA: ' + scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm' }));
+            var ssRefIta = scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm' });
+            log.debug('SS di riferimento UE: ' + scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm_eu' }));
+            var ssRefUe = scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm_eu' });
+            log.debug('SS di riferimento EXTRAUE: ' + scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm_extraeu' }));
+            var ssRefExtraUe = scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm_extraeu' });
+            var resIta = ss_module.ssResults(ssRefIta, []);
+            var resUe = ss_module.ssResults(ssRefUe, []);
+            var resExtraUe = ss_module.ssResults(ssRefExtraUe, []);
+            const resTot = resIta.concat(resUe, resExtraUe);
             // SS da utilizzare: customsearch_check_vat_inv_nc_header
-            return resSSPiva;
+            return resTot;
         };
 
         /**
@@ -54,6 +61,9 @@ define(['N/log', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './..
             var formInvoice = scriptObj.getParameter({ name: 'custscript_hl_script_form_invoice' });
             log.debug('form Credi Memo: ' + scriptObj.getParameter({ name: 'custscript_hl_script_form_cm' }));
             var formCreditMemo = scriptObj.getParameter({ name: 'custscript_hl_script_form_cm' });
+            log.debug('valore bollo: ' + scriptObj.getParameter({ name: 'custscript_val_bollo' }));
+            var valoreBollo = scriptObj.getParameter({ name: 'custscript_val_bollo' });
+
 
             var res = JSON.parse(mapContext.value);
             log.debug('res', res.find(oI => oI['label'] === 'INTERNAL ID'));
@@ -72,20 +82,25 @@ define(['N/log', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './..
                 log.debug('docNum', docNum);
 
                 // Set department value
-                if(recType==='invoice'){
+                if (recType === 'invoice') {
                     rec.setValue({ fieldId: 'customform', value: formInvoice });
-                }else if(recType==='creditmemo'){
+                } else if (recType === 'creditmemo') {
                     rec.setValue({ fieldId: 'customform', value: formCreditMemo });
                 }
-                rec.setValue({ fieldId: 'custbody_nexil_numb_flowref', value: 8 });
-                rec.setValue({ fieldId: 'custbody_nexil_numb_seqref', value: 7 });
-                rec.setValue({ fieldId: 'custbody_nexil_eleinv_doctype', value: 3 });
+                rec.setValue({ fieldId: 'custbody_nexil_numb_flowref', value: res.find(oI => oI['label'] === 'Numbering Flow ID').value });
+                rec.setValue({ fieldId: 'custbody_nexil_numb_seqref', value: res.find(oI => oI['label'] === 'Num. Sequence ID').value });
+                rec.setValue({ fieldId: 'custbody_nexil_eleinv_doctype', value: res.find(oI => oI['label'] === 'Tipo DOC ID').value });
+                rec.setValue({ fieldId: 'custbody_nexil_numb_ftxref', value: res.find(oI => oI['label'] === 'Num Transaction Flow ID').value });
                 log.debug('prima degli items');
                 rec.setValue({ fieldId: 'custbody_nexil_numb_forcerenum', value: true });
-                rec.setValue({ fieldId: 'custbodycustbody_hl_da_elaborare', value: false });
+                rec.setValue({ fieldId: 'custbody_hl_da_elaborare', value: false });
+                if (res.find(oI => oI['label'] === 'Num Transaction Flow ID').value === true) {
+                    rec.setValue({ fieldId: 'custbody_nexil_virtual_stamp', value: valoreBollo });
+                }
+
 
                 var nItems = rec.getLineCount({ sublistId: 'item' });
-                
+
                 // Nel caso la SS sia per linea avrò anche il campo di linea, poi vedo...
                 // Set values for each sublist item
                 for (var i = 0; i < nItems; i++) {
@@ -96,28 +111,28 @@ define(['N/log', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './..
                     log.debug({
                         title: 'ho trovato la linea'
                     });
-                    
+                    // Tento di parametrizzare i valori in base alla SS.
                     rec.setCurrentSublistValue({
                         sublistId: 'item',
                         fieldId: 'department',
-                        value: 3
+                        value: res.find(oI => oI['label'] === 'Department ID').value
                     });
                     rec.setCurrentSublistValue({
                         sublistId: 'item',
                         fieldId: 'cseg1',
-                        value: 1,
+                        value: res.find(oI => oI['label'] === 'Martket ID').value,
                     });
-                    rec.setCurrentSublistValue({
-                        sublistId: 'item',
-                        fieldId: 'cseg_hl_plan',
-                        value: 1,
-                    });
-                    rec.setCurrentSublistValue({
-                        sublistId: 'item',
-                        fieldId: 'cseg_hl_freq',
-                        value: 2,
-                    });
-                    
+                    // rec.setCurrentSublistValue({
+                    //     sublistId: 'item',
+                    //     fieldId: 'cseg_hl_plan',
+                    //     value: 1,
+                    // });
+                    // rec.setCurrentSublistValue({
+                    //     sublistId: 'item',
+                    //     fieldId: 'cseg_hl_freq',
+                    //     value: 2,
+                    // });
+
                     rec.commitLine({
                         sublistId: 'item',
                         ignoreRecalc: true,
@@ -175,7 +190,8 @@ define(['N/log', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './..
             recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_esito', value: esito });
             recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_date', value: new Date() });
             recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_err', value: err });
-            log.debug('campo data del Log: ', recLog.getValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_date'}));
+            recLog.setValue({ fieldId: 'custrecord_hl_transaction_link', value: recId });
+            log.debug('campo data del Log: ', recLog.getValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_date' }));
             var idRecLog = recLog.save({
                 enableSourcing: true,
                 ignoreMandatoryFields: true
