@@ -2,11 +2,11 @@
  * @NApiVersion 2.1
  * @NScriptType MapReduceScript
  */
-define(['N/log', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './../../../LIBRARIES/viesapi-javascript-client-1.2.6/lib/viesapiclient'*/],
+define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './../../../LIBRARIES/viesapi-javascript-client-1.2.6/lib/viesapiclient'*/],
     /**
      * @param {log} log
      */
-    (log, record, runtime, ss_module, /*VIESAPI*/) => {
+    (log, search, record, runtime, ss_module, /*VIESAPI*/) => {
         /**
          * Defines the function that is executed at the beginning of the map/reduce process and generates the input data.
          * @param {Object} inputContext
@@ -27,6 +27,36 @@ define(['N/log', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './..
             var ssRefUe = scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm_eu' });
             log.debug('SS di riferimento EXTRAUE: ' + scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm_extraeu' }));
             var ssRefExtraUe = scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm_extraeu' });
+            // var mySearch = search.load({
+            //     id: ssRefIta
+            // });
+            // // Serve solo per verificare la saved Search:
+            // var searchResultCount = mySearch.runPaged().count;
+            // log.debug('Search Invoice result count', searchResultCount);
+            // mySearch.run().each(function (result) {
+            //     log.debug({
+            //         title: 'result: ',
+            //         details: result
+            //     });
+            //     // Access result columns
+            //     var internalId = result.getValue({
+            //         name: 'internalid',
+            //         summary: search.Summary.GROUP
+            //     });
+            //     var recordType = result.getValue({
+            //         name: 'recordtype',
+            //         summary: search.Summary.GROUP
+            //     });
+            //     // Log or process the results as needed
+            //     log.debug({
+            //         title: 'Search Result',
+            //         details: 'Internal ID: ' + internalId + ', record type: ' + recordType
+            //     });
+
+            //     // Return true to continue processing the next result
+            //     return true;
+            // });
+
             var resIta = ss_module.ssResults(ssRefIta, []);
             var resUe = ss_module.ssResults(ssRefUe, []);
             var resExtraUe = ss_module.ssResults(ssRefExtraUe, []);
@@ -63,6 +93,8 @@ define(['N/log', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './..
             var formCreditMemo = scriptObj.getParameter({ name: 'custscript_hl_script_form_cm' });
             log.debug('valore bollo: ' + scriptObj.getParameter({ name: 'custscript_val_bollo' }));
             var valoreBollo = scriptObj.getParameter({ name: 'custscript_val_bollo' });
+            log.debug('importo per bollo: ' + scriptObj.getParameter({ name: 'custscript_importo_per_bollo' }));
+            var importoPerBollo = scriptObj.getParameter({ name: 'custscript_importo_per_bollo' });
 
 
             var res = JSON.parse(mapContext.value);
@@ -94,7 +126,8 @@ define(['N/log', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './..
                 log.debug('prima degli items');
                 rec.setValue({ fieldId: 'custbody_nexil_numb_forcerenum', value: true });
                 rec.setValue({ fieldId: 'custbody_hl_da_elaborare', value: false });
-                if (res.find(oI => oI['label'] === 'Num Transaction Flow ID').value === true) {
+                if ((res.find(oI => oI['label'] === 'Tax is exempt').value === true) &&
+                    (res.find(oI => oI['label'] === 'Importo').value > importoPerBollo)) {
                     rec.setValue({ fieldId: 'custbody_nexil_virtual_stamp', value: valoreBollo });
                 }
 
