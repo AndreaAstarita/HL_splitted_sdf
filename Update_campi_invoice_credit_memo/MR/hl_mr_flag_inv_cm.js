@@ -126,7 +126,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                 log.debug('prima degli items');
                 rec.setValue({ fieldId: 'custbody_nexil_numb_forcerenum', value: true });
                 rec.setValue({ fieldId: 'custbody_hl_da_elaborare', value: false });
-                if ((res.find(oI => oI['label'] === 'Tax is exempt').value === true) &&
+                if ((res.find(oI => oI['label'] === 'Tax is exempt').value.toUpperCase() === 'EXEMPT') &&
                     (res.find(oI => oI['label'] === 'Importo').value > importoPerBollo)) {
                     rec.setValue({ fieldId: 'custbody_nexil_virtual_stamp', value: valoreBollo });
                 }
