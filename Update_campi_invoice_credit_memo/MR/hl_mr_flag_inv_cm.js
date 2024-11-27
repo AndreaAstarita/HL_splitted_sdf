@@ -123,91 +123,167 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                 rec.setValue({ fieldId: 'custbody_nexil_numb_seqref', value: res.find(oI => oI['label'] === 'Num. Sequence ID').value });
                 rec.setValue({ fieldId: 'custbody_nexil_eleinv_doctype', value: res.find(oI => oI['label'] === 'Tipo DOC ID').value });
                 rec.setValue({ fieldId: 'custbody_nexil_numb_ftxref', value: res.find(oI => oI['label'] === 'Num Transaction Flow ID').value });
+                
                 log.debug('prima degli items');
                 rec.setValue({ fieldId: 'custbody_nexil_numb_forcerenum', value: true });
                 rec.setValue({ fieldId: 'custbody_hl_da_elaborare', value: false });
+                
                 if ((res.find(oI => oI['label'] === 'Tax is exempt').value.toUpperCase() === 'EXEMPT') &&
                     (res.find(oI => oI['label'] === 'Importo').value > importoPerBollo)) {
                     rec.setValue({ fieldId: 'custbody_nexil_virtual_stamp', value: valoreBollo });
                 }
 
+                log.debug('Classe:', res.find(oI => oI['label'] === 'Item Class'));
+                log.debug('Customer Language:', res.find(oI => oI['label'] === 'Customer Language'));
+                // Creazione del campo Descrizione, con la concatenazione della data.
+                if (['Connect','Price','PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)){
+                    log.debug('classe trovata');
+                    if(res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'en_EN')
+                    {
+                        var campoDescrizione = "EN - Item Desc";
+                        var descrizione = res.find(oI => oI['label'] === campoDescrizione).value + ' from ' +
+                        res.find(oI => oI['label'] === 'Start Date').value + ' to ' +
+                        res.find(oI => oI['label'] === 'End Date').value;
+                    }else if(res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'it_IT'){
+                        var campoDescrizione = "IT - Item Desc";
+                        var descrizione = res.find(oI => oI['label'] === campoDescrizione).value + ' dal ' +
+                        res.find(oI => oI['label'] === 'Start Date').value + ' al ' +
+                        res.find(oI => oI['label'] === 'End Date').value;
+                    }else if(res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'de_DE'){
+                        var campoDescrizione = "DE - Item Desc";
+                        var descrizione = res.find(oI => oI['label'] === campoDescrizione).value + ' vom ' +
+                        res.find(oI => oI['label'] === 'Start Date').value + ' bis ' +
+                        res.find(oI => oI['label'] === 'End Date').value;
+                    }
+                    log.debug('Descrizione:', descrizione)
+                }
 
-                var nItems = rec.getLineCount({ sublistId: 'item' });
 
-                // Nel caso la SS sia per linea avrò anche il campo di linea, poi vedo...
-                // Set values for each sublist item
-                for (var i = 0; i < nItems; i++) {
+                var lineNumber = rec.findSublistLineWithValue({
+                    sublistId: 'item',  // or 'expense' or other sublist id
+                    fieldId: 'lineuniquekey',    // the field you're searching for
+                    value: res.find(oI => oI['label'] === 'Line Unique Key').value       // the value you're looking for
+                });
+                
+                // If you need to edit the line after finding it, you must select it
+                if (lineNumber !== -1) {
                     rec.selectLine({
                         sublistId: 'item',
-                        line: i
+                        line: lineNumber
                     });
-                    log.debug({
-                        title: 'ho trovato la linea'
-                    });
-                    // Tento di parametrizzare i valori in base alla SS.
-                    rec.setCurrentSublistValue({
-                        sublistId: 'item',
-                        fieldId: 'department',
-                        value: res.find(oI => oI['label'] === 'Department ID').value
-                    });
+                    log.debug('Linea trovata!!', lineNumber);
                     rec.setCurrentSublistValue({
                         sublistId: 'item',
                         fieldId: 'cseg1',
-                        value: res.find(oI => oI['label'] === 'Martket ID').value,
+                        value: res.find(oI => oI['label'] === 'Market ID').value,
                     });
-                    // rec.setCurrentSublistValue({
-                    //     sublistId: 'item',
-                    //     fieldId: 'cseg_hl_plan',
-                    //     value: 1,
-                    // });
-                    // rec.setCurrentSublistValue({
-                    //     sublistId: 'item',
-                    //     fieldId: 'cseg_hl_freq',
-                    //     value: 2,
-                    // });
-
-                    rec.commitLine({
+                    if (['Connect','Price','PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)){
+                        rec.setCurrentSublistValue({
+                            sublistId: 'item',
+                            fieldId: 'description',
+                            value: descrizione,
+                        });
+                    }
+                    rec.setCurrentSublistValue({
                         sublistId: 'item',
-                        ignoreRecalc: true,
+                        fieldId: 'cseg1',
+                        value: res.find(oI => oI['label'] === 'Market ID').value,
                     });
-
-
-                    // rec.setSublistValue({
-                    //     sublistId: 'item',
-                    //     fieldId: 'department',
-                    //     line: i,
-                    //     value: 3
-                    // });
-                    // rec.setSublistValue({
-                    //     sublistId: 'item',
-                    //     fieldId: 'cseg1',
-                    //     line: i,
-                    //     value: 1
-                    // });
-                    // rec.setSublistValue({
-                    //     sublistId: 'item',
-                    //     fieldId: 'cseg_hl_plan',
-                    //     line: i,
-                    //     value: 1
-                    // });
-                    // rec.setSublistValue({
-                    //     sublistId: 'item',
-                    //     fieldId: 'cseg_hl_freq',
-                    //     line: i,
-                    //     value: 2
-                    // });
+                
+                    rec.commitLine({
+                        sublistId: 'item'
+                    });
+                }else{
+                    log.debug('Linea non trovata!!', lineNumber);
+                    var esito = 'KO';
+                    var errCode = 'LINEA NON TROVATA';
+                    var errDescr = 'Il valore del campo "lineuniquekey" non corrisponde a nessuna linea del record.';
+                    var errLineCode = 'Linea 145';
                 }
+
+                // var nItems = rec.getLineCount({ sublistId: 'item' });
+                // // Nel caso la SS sia per linea avrò anche il campo di linea, poi vedo...
+                // // Set values for each sublist item
+                // for (var i = 0; i < nItems; i++) {
+                //     rec.selectLine({
+                //         sublistId: 'item',
+                //         line: i
+                //     });
+                //     log.debug({
+                //         title: 'sto analizzando la linea:',
+                //         details: i
+                //     });
+                //     // Tento di parametrizzare i valori in base alla SS.
+                //     // rec.setCurrentSublistValue({
+                //     //     sublistId: 'item',
+                //     //     fieldId: 'department',
+                //     //     value: (res.find(oI => oI['label'] === 'Department ID')) ? res.find(oI => oI['label'] === 'Department ID').value : ''
+                //     // });
+                //     rec.setCurrentSublistValue({
+                //         sublistId: 'item',
+                //         fieldId: 'cseg1',
+                //         value: res.find(oI => oI['label'] === 'Market ID').value,
+                //     });
+                //     // rec.setCurrentSublistValue({
+                //     //     sublistId: 'item',
+                //     //     fieldId: 'cseg_hl_plan',
+                //     //     value: 1,
+                //     // });
+                //     // rec.setCurrentSublistValue({
+                //     //     sublistId: 'item',
+                //     //     fieldId: 'cseg_hl_freq',
+                //     //     value: 2,
+                //     // });
+
+                //     rec.commitLine({
+                //         sublistId: 'item',
+                //         ignoreRecalc: true,
+                //     });
+
+
+                //     // rec.setSublistValue({
+                //     //     sublistId: 'item',
+                //     //     fieldId: 'department',
+                //     //     line: i,
+                //     //     value: 3
+                //     // });
+                //     // rec.setSublistValue({
+                //     //     sublistId: 'item',
+                //     //     fieldId: 'cseg1',
+                //     //     line: i,
+                //     //     value: 1
+                //     // });
+                //     // rec.setSublistValue({
+                //     //     sublistId: 'item',
+                //     //     fieldId: 'cseg_hl_plan',
+                //     //     line: i,
+                //     //     value: 1
+                //     // });
+                //     // rec.setSublistValue({
+                //     //     sublistId: 'item',
+                //     //     fieldId: 'cseg_hl_freq',
+                //     //     line: i,
+                //     //     value: 2
+                //     // });
+                // }
                 // flag che indica l'avvenuta elaborazione del record: 
                 // da mettere alla fine di ogni operazione per evitare che venga flaggato e vada in errore nei passaggi successivi.
 
                 rec.save();
                 log.debug('Record aggiornato con successo:', recId);
-                var esito = 'OK';
-                var err = '';
+                if(!esito){
+                    var esito = 'OK';
+                    var errCode = '';
+                    var errDescr = '';
+                    var errLineCode = '';
+                }
             } catch (e) {
                 var esito = 'KO';
                 log.error('errore aggiornamento record:', e);
-                var err = e;
+                var errCode = e.name;
+                var errDescr = e.message;
+                var errLineCode = e.stack[0].split('/SuiteScripts/HL/Update_campi_invoice_credit_memo/MR/')[1].replace(')','')
+                
             }
 
 
@@ -222,7 +298,9 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
             recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_docnum', value: docNum });
             recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_esito', value: esito });
             recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_date', value: new Date() });
-            recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_err', value: err });
+            recLog.setValue({ fieldId: 'custrecord_error_code', value: errCode });
+            recLog.setValue({ fieldId: 'custrecord_error_description', value: errDescr });
+            recLog.setValue({ fieldId: 'custrecord_line_of_error', value: errLineCode });
             recLog.setValue({ fieldId: 'custrecord_hl_transaction_link', value: recId });
             log.debug('campo data del Log: ', recLog.getValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_date' }));
             var idRecLog = recLog.save({
