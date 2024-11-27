@@ -136,9 +136,9 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                 log.debug('Classe:', res.find(oI => oI['label'] === 'Item Class'));
                 log.debug('Customer Language:', res.find(oI => oI['label'] === 'Customer Language'));
                 // Creazione del campo Descrizione, con la concatenazione della data.
-                if (['Connect','Price','PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)){
+                if (['Connect','Pricing','PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)){
                     log.debug('classe trovata');
-                    if(res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'en_EN')
+                    if(res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'en_US')
                     {
                         var campoDescrizione = "EN - Item Desc";
                         var descrizione = res.find(oI => oI['label'] === campoDescrizione).value + ' from ' +
@@ -177,7 +177,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                         fieldId: 'cseg1',
                         value: res.find(oI => oI['label'] === 'Market ID').value,
                     });
-                    if (['Connect','Price','PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)){
+                    if (['Connect','Pricing','PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)){
                         rec.setCurrentSublistValue({
                             sublistId: 'item',
                             fieldId: 'description',
