@@ -21,7 +21,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
          */
         const getInputData = (inputContext) => {
             var scriptObj = runtime.getCurrentScript();
-            log.debug('SS di riferimento EXTRAUE: ' + scriptObj.getParameter({ name: 'custscript_ss_ref_recordtype_custom' }));
+            log.debug('SS di riferimento:' + scriptObj.getParameter({ name: 'custscript_ss_ref_recordtype_custom' }));
             var ssRefEstrazDati = scriptObj.getParameter({ name: 'custscript_ss_ref_recordtype_custom' });
 
             var resEstrazioneDati = ss_module.ssResults(ssRefEstrazDati, []);
@@ -81,16 +81,17 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                 // }
 
                 // === > Nome del record = [HL] - Department - Numero Conto - Manuale
-                var name = '[HL] - ' +
-                    res.find(oI => oI['label'] === 'Department').value[0].text +
-                    ' - ' +
-                    res.find(oI => oI['label'] === 'Number').value +
-                    ' - Manuale';
+                // var name = '[HL] - ' +
+                //     res.find(oI => oI['label'] === 'Department').value[0].text +
+                //     ' - ' +
+                //     res.find(oI => oI['label'] === 'Number').value +
+                //     ' - Manuale';
+                var name = res.find(oI => oI['label'] === 'Rule Name').value;
                 log.debug('name', name);
                 rec.setValue({ fieldId: 'name', value: name });
                 rec.setValue({ fieldId: 'subsidiary', value: res.find(oI => oI['label'] === 'Subsidiary ID').value[0].value });
                 // ---------------------------- Set parametri fissi:
-                rec.setValue({ fieldId: 'frequency', value: 'ENDOFPERIOD' });
+                rec.setValue({ fieldId: 'frequency', value: res.find(oI => oI['label'] === 'Frequenza').value });
                 rec.setValue({ fieldId: 'remindforever', value: 'T' });
                 rec.setValue({ fieldId: 'allocationmode', value: 'DYNAMIC' });
                 rec.setValue({ fieldId: 'weightsource', value: '893' });
