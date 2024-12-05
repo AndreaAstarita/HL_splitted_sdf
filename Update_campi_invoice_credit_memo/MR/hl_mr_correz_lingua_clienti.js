@@ -2,11 +2,11 @@
  * @NApiVersion 2.1
  * @NScriptType MapReduceScript
  */
-define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_V4'/*, './../../../LIBRARIES/viesapi-javascript-client-1.2.6/lib/viesapiclient'*/],
+define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_V4', 'N/task'],
     /**
      * @param {log} log
      */
-    (log, search, record, runtime, ss_module, /*VIESAPI*/) => {
+    (log, search, record, runtime, ss_module, task) => {
         /**
          * Defines the function that is executed at the beginning of the map/reduce process and generates the input data.
          * @param {Object} inputContext
@@ -27,7 +27,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
             // var ssRefUe = scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm_eu' });
             // log.debug('SS di riferimento EXTRAUE: ' + scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm_extraeu' }));
             // var ssRefExtraUe = scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm_extraeu' });
-           
+
             var resIta = ss_module.ssResults(ssRefCustomer, []);
             // SS da utilizzare: customsearch_check_vat_inv_nc_header
             return resIta;
@@ -86,7 +86,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
 
                 rec.save();
                 log.debug('Record aggiornato con successo:', recId);
-                if(!esito){
+                if (!esito) {
                     var esito = 'OK';
                     var errCode = '';
                     var errDescr = '';
@@ -97,10 +97,19 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                 log.error('errore aggiornamento record:', e);
                 var errCode = e.name;
                 var errDescr = e.message;
-                var errLineCode = e.stack[0].split('/SuiteScripts/HL/Update_campi_invoice_credit_memo/MR/')[1].replace(')','')
-                
+                var errLineCode = e.stack[0].split('/SuiteScripts/HL/Update_campi_invoice_credit_memo/MR/')[1].replace(')', '')
+
             }
-            return esito;
+            // Write to context using the recId as key
+            mapContext.write({
+                key: recId,
+                value: {
+                    esito: esito,
+                    errCode: errCode,
+                    errDescr: errDescr,
+                    errLineCode: errLineCode
+                }
+            });
         };
 
         /**
@@ -122,6 +131,44 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
             log.debug('reduceContext', reduceContext);
             log.debug('reduceContext.values', reduceContext.values);
             log.debug('reduceContext.key', reduceContext.key);
+            try {
+                const results = [];
+
+                // Collect all values for this key
+                reduceContext.values.forEach(valueStr => {
+                    const value = JSON.parse(valueStr);
+                    results.push(value);
+                });
+
+                log.debug('Processing results for key', reduceContext.key);
+                log.debug('Results array', results);
+
+                // You can process the results array here as needed
+                // For example, count successes and failures
+                const summary = results.reduce((acc, curr) => {
+                    if (curr.esito === 'OK') {
+                        acc.success++;
+                    } else {
+                        acc.failed++;
+                        acc.errors.push({
+                            recordId: reduceContext.key,
+                            error: curr.errDescr
+                        });
+                    }
+                    return acc;
+                }, { success: 0, failed: 0, errors: [] });
+
+                log.debug('Summary for key ' + reduceContext.key, summary);
+
+                // Write the summary to be available in the summarize stage
+                reduceContext.write({
+                    key: reduceContext.key,
+                    value: JSON.stringify(summary)
+                });
+
+            } catch (e) {
+                log.error('Error in reduce stage', e);
+            }
         };
 
         /**
@@ -144,7 +191,53 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
          * @since 2015.2
          */
         const summarize = (summaryContext) => {
+            let totalSuccess = 0;
+            let totalFailed = 0;
+            const allErrors = [];
 
+            // Process the reduce output
+            summaryContext.output.iterator().each((key, value) => {
+                const summary = JSON.parse(value);
+                totalSuccess += summary.success;
+                totalFailed += summary.failed;
+                allErrors.push(...summary.errors);
+                return true;
+            });
+
+            log.audit('Map/Reduce Process Summary', {
+                totalSuccess: totalSuccess,
+                totalFailed: totalFailed,
+                errors: allErrors
+            });
+            var resumeScript = {
+                totalSuccess: totalSuccess,
+                totalFailed: totalFailed,
+                errors: allErrors
+            };
+            // Estraggo i parametri dello script di update da richiamare
+            var scriptObj = runtime.getCurrentScript();
+            log.debug('idScript: ' + scriptObj.getParameter({ name: 'custscript_script_update_inv_cm' }));
+            var idScript = scriptObj.getParameter({ name: 'custscript_script_update_inv_cm' });
+            log.debug('idDeployment: ' + scriptObj.getParameter({ name: 'custscript_deployment_update_inv_cm' }));
+            var idDeployment = scriptObj.getParameter({ name: 'custscript_deployment_update_inv_cm' });
+
+            if(resumeScript.totalFailed ===0){
+                var mrTask = task.create({
+                    taskType: task.TaskType.MAP_REDUCE,
+                    scriptId: idScript,
+                    deploymentId: idDeployment
+                });
+    
+                // Submit the map/reduce task
+                var mrTaskId = mrTask.submit();
+    
+                log.debug({
+                    title: 'mrTaskId: ',
+                    details: mrTaskId
+                });
+            }else{
+                log.debug('ERRORE AGGIORNAMENTO CUSTOMERS:','NON POSSO LANCIARE LO SCRIPT DI AGGIORNAMENTO INVOICE E CM SE NON HO AGGIORNATO TUTTI I CUSTOMERS CORRETTAMENTE');
+            }
         };
 
         return {
