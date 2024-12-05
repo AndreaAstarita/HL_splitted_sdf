@@ -221,7 +221,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
             log.debug('idDeployment: ' + scriptObj.getParameter({ name: 'custscript_deployment_update_inv_cm' }));
             var idDeployment = scriptObj.getParameter({ name: 'custscript_deployment_update_inv_cm' });
 
-            if(resumeScript.totalFailed ===0){
+            // if(resumeScript.totalFailed ===0){
                 var mrTask = task.create({
                     taskType: task.TaskType.MAP_REDUCE,
                     scriptId: idScript,
@@ -235,9 +235,9 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                     title: 'mrTaskId: ',
                     details: mrTaskId
                 });
-            }else{
-                log.debug('ERRORE AGGIORNAMENTO CUSTOMERS:','NON POSSO LANCIARE LO SCRIPT DI AGGIORNAMENTO INVOICE E CM SE NON HO AGGIORNATO TUTTI I CUSTOMERS CORRETTAMENTE');
-            }
+            // }else{
+            //     log.debug('ERRORE AGGIORNAMENTO CUSTOMERS:','NON POSSO LANCIARE LO SCRIPT DI AGGIORNAMENTO INVOICE E CM SE NON HO AGGIORNATO TUTTI I CUSTOMERS CORRETTAMENTE');
+            // }
         };
 
         return {

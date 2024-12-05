@@ -99,7 +99,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                 rec.setValue({ fieldId: 'unitstype', value: 'Valore' });
                 rec.setValue({ fieldId: 'unitlabel', value: 'EURO' });
                 // ---------------------------------------------------------- //
-                var cls = [2,3,1];
+                var cls = [2,3,1,8];
                 var hlMarket = [1, 2, 4]
                 for (let i = 0; i < hlMarket.length; i++) {
                     const hlM = hlMarket[i];

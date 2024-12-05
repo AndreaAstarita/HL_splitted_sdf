@@ -20,6 +20,37 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
          * @since 2015.2
          */
         const getInputData = (inputContext) => {
+            // Cancello tutti i record dall'esecuzione degli script precedenti
+            try {
+                // Search for all log records
+                const logSearch = search.create({
+                    type: 'customrecord_logs_hl_mr_flag_inv_cm',
+                    filters: [],
+                    columns: ['internalid']
+                });
+
+                let deletedCount = 0;
+
+                logSearch.run().each((result) => {
+                    try {
+                        record.delete({
+                            type: 'customrecord_logs_hl_mr_flag_inv_cm',
+                            id: result.getValue('internalid')
+                        });
+                        deletedCount++;
+                    } catch (deleteError) {
+                        log.error('Error deleting record ' + result.getValue('internalid'), deleteError);
+                    }
+                    return true; // Continue processing the next record
+                });
+
+                log.audit('Records deleted', `Successfully deleted ${deletedCount} records`);
+            } catch (e) {
+                log.error('Errore nella cancellazione dei record di Log', e);
+                // throw e;
+            }
+
+            // Comincio lo script con le SS di riferimento
             var scriptObj = runtime.getCurrentScript();
             log.debug('SS di riferimento ITA: ' + scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm' }));
             var ssRefIta = scriptObj.getParameter({ name: 'custscript_ss_ref_inv_cm' });
@@ -123,11 +154,11 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                 rec.setValue({ fieldId: 'custbody_nexil_numb_seqref', value: res.find(oI => oI['label'] === 'Num. Sequence ID').value });
                 rec.setValue({ fieldId: 'custbody_nexil_eleinv_doctype', value: res.find(oI => oI['label'] === 'Tipo DOC ID').value });
                 rec.setValue({ fieldId: 'custbody_nexil_numb_ftxref', value: res.find(oI => oI['label'] === 'Num Transaction Flow ID').value });
-                
+
                 log.debug('prima degli items');
                 rec.setValue({ fieldId: 'custbody_nexil_numb_forcerenum', value: true });
                 rec.setValue({ fieldId: 'custbody_hl_da_elaborare', value: false });
-                
+
                 if ((res.find(oI => oI['label'] === 'Tax is exempt').value.toUpperCase() === 'EXEMPT') &&
                     (res.find(oI => oI['label'] === 'Importo').value > importoPerBollo)) {
                     rec.setValue({ fieldId: 'custbody_nexil_virtual_stamp', value: valoreBollo });
@@ -136,24 +167,23 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                 log.debug('Classe:', res.find(oI => oI['label'] === 'Item Class'));
                 log.debug('Customer Language:', res.find(oI => oI['label'] === 'Customer Language'));
                 // Creazione del campo Descrizione, con la concatenazione della data.
-                if (['Connect','Pricing','PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)){
+                if (['Connect', 'Pricing', 'PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)) {
                     log.debug('classe trovata');
-                    if(res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'en_US')
-                    {
+                    if (res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'en_US') {
                         var campoDescrizione = "EN - Item Desc";
                         var descrizione = res.find(oI => oI['label'] === campoDescrizione).value + ' from ' +
-                        res.find(oI => oI['label'] === 'Start Date').value + ' to ' +
-                        res.find(oI => oI['label'] === 'End Date').value;
-                    }else if(res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'it_IT'){
+                            res.find(oI => oI['label'] === 'Start Date').value + ' to ' +
+                            res.find(oI => oI['label'] === 'End Date').value;
+                    } else if (res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'it_IT') {
                         var campoDescrizione = "IT - Item Desc";
                         var descrizione = res.find(oI => oI['label'] === campoDescrizione).value + ' dal ' +
-                        res.find(oI => oI['label'] === 'Start Date').value + ' al ' +
-                        res.find(oI => oI['label'] === 'End Date').value;
-                    }else if(res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'de_DE'){
+                            res.find(oI => oI['label'] === 'Start Date').value + ' al ' +
+                            res.find(oI => oI['label'] === 'End Date').value;
+                    } else if (res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'de_DE') {
                         var campoDescrizione = "DE - Item Desc";
                         var descrizione = res.find(oI => oI['label'] === campoDescrizione).value + ' vom ' +
-                        res.find(oI => oI['label'] === 'Start Date').value + ' bis ' +
-                        res.find(oI => oI['label'] === 'End Date').value;
+                            res.find(oI => oI['label'] === 'Start Date').value + ' bis ' +
+                            res.find(oI => oI['label'] === 'End Date').value;
                     }
                     log.debug('Descrizione:', descrizione)
                 }
@@ -164,7 +194,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                     fieldId: 'lineuniquekey',    // the field you're searching for
                     value: res.find(oI => oI['label'] === 'Line Unique Key').value       // the value you're looking for
                 });
-                
+
                 // If you need to edit the line after finding it, you must select it
                 if (lineNumber !== -1) {
                     rec.selectLine({
@@ -177,7 +207,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                         fieldId: 'cseg1',
                         value: res.find(oI => oI['label'] === 'Market ID').value,
                     });
-                    if (['Connect','Pricing','PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)){
+                    if (['Connect', 'Pricing', 'PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)) {
                         rec.setCurrentSublistValue({
                             sublistId: 'item',
                             fieldId: 'description',
@@ -189,11 +219,11 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                         fieldId: 'cseg1',
                         value: res.find(oI => oI['label'] === 'Market ID').value,
                     });
-                
+
                     rec.commitLine({
                         sublistId: 'item'
                     });
-                }else{
+                } else {
                     log.debug('Linea non trovata!!', lineNumber);
                     var esito = 'KO';
                     var errCode = 'LINEA NON TROVATA';
@@ -271,7 +301,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
 
                 rec.save();
                 log.debug('Record aggiornato con successo:', recId);
-                if(!esito){
+                if (!esito) {
                     var esito = 'OK';
                     var errCode = '';
                     var errDescr = '';
@@ -282,34 +312,35 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                 log.error('errore aggiornamento record:', e);
                 var errCode = e.name;
                 var errDescr = e.message;
-                var errLineCode = e.stack[0].split('/SuiteScripts/HL/Update_campi_invoice_credit_memo/MR/')[1].replace(')','')
-                
+                var errLineCode = e.stack[0].split('/SuiteScripts/HL/Update_campi_invoice_credit_memo/MR/')[1].replace(')', '')
+
             }
 
-
-            // Creo il record nel record type di errore:
-            var recLog = record.create({
-                type: 'customrecord_logs_hl_mr_flag_inv_cm',
-                isDynamic: true
-            });
-            log.debug('carico il recLog', recLog);
-            // Set values for the record fields
-            recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_recid', value: recId });
-            recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_docnum', value: docNum });
-            recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_esito', value: esito });
-            recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_date', value: new Date() });
-            recLog.setValue({ fieldId: 'custrecord_error_code', value: errCode });
-            recLog.setValue({ fieldId: 'custrecord_error_description', value: errDescr });
-            recLog.setValue({ fieldId: 'custrecord_line_of_error', value: errLineCode });
-            recLog.setValue({ fieldId: 'custrecord_hl_transaction_link', value: recId });
-            log.debug('campo data del Log: ', recLog.getValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_date' }));
-            var idRecLog = recLog.save({
-                enableSourcing: true,
-                ignoreMandatoryFields: true
-            });
-            log.debug('salvo il recLog:', idRecLog);
-            // enableSourcing: true,
-            // ignoreMandatoryFields: true
+            if (esito === 'KO') {
+                // Creo il record nel record type di errore:
+                var recLog = record.create({
+                    type: 'customrecord_logs_hl_mr_flag_inv_cm',
+                    isDynamic: true
+                });
+                log.debug('carico il recLog', recLog);
+                // Set values for the record fields
+                recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_recid', value: recId });
+                recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_docnum', value: docNum });
+                recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_esito', value: esito });
+                recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_date', value: new Date() });
+                recLog.setValue({ fieldId: 'custrecord_error_code', value: errCode });
+                recLog.setValue({ fieldId: 'custrecord_error_description', value: errDescr });
+                recLog.setValue({ fieldId: 'custrecord_line_of_error', value: errLineCode });
+                recLog.setValue({ fieldId: 'custrecord_hl_transaction_link', value: recId });
+                log.debug('campo data del Log: ', recLog.getValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_date' }));
+                var idRecLog = recLog.save({
+                    enableSourcing: true,
+                    ignoreMandatoryFields: true
+                });
+                log.debug('salvo il recLog:', idRecLog);
+                // enableSourcing: true,
+                // ignoreMandatoryFields: true
+            } // Creazione dei record di errore
         };
 
         /**
