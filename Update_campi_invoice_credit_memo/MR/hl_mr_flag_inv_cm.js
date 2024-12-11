@@ -92,8 +92,131 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
             var resUe = ss_module.ssResults(ssRefUe, []);
             var resExtraUe = ss_module.ssResults(ssRefExtraUe, []);
             const resTot = resIta.concat(resUe, resExtraUe);
+            log.debug('resTot.count', resTot.length);
+            var idPre = '';
+            var resTotGroup = [];
+            // var lineElement = {};
+            var lineArr = [];
+            // Ciclo sui risultati della SS
+            for (var i = 0; i < resTot.length; i++) {
+                log.debug('ciclo for di resTot: ' + i);
+                if (i === 0) {
+                    log.debug('prima iterazione');
+                    idPre = resTot[i].find(oI => oI['label'] === 'INTERNAL ID').value[0].value;
+                    lineArr.push(
+                        {
+                            'Line Unique Key': resTot[i].find(oI => oI['label'] === 'Line Unique Key').value,
+                            'Market ID': resTot[i].find(oI => oI['label'] === 'Market ID').value
+                        }
+                    );
+                    log.debug('lineArr', lineArr);
+                } else if (
+                    idPre === resTot[i].find(oI => oI['label'] === 'INTERNAL ID').value[0].value &&
+                    i !== (resTot.length - 1) 
+                ) {
+                    log.debug('stesso ID', 'Line Unique ID: '+ resTot[i].find(oI => oI['label'] === 'Line Unique Key').value);
+                    log.debug('stesso ID', 'Internal ID: '+ resTot[i].find(oI => oI['label'] === 'INTERNAL ID').value[0].value);
+
+                    lineArr.push(
+                        {
+                            'Line Unique Key': resTot[i].find(oI => oI['label'] === 'Line Unique Key').value,
+                            'Market ID': resTot[i].find(oI => oI['label'] === 'Market ID').value
+                        }
+                    );
+                    log.debug('lineArr', lineArr);
+
+                } else if (idPre !== resTot[i].find(oI => oI['label'] === 'INTERNAL ID').value[0].value) {
+                    log.debug('else[' + i + ']',
+                        idPre + ' ==>>> ' + resTot[i].find(oI => oI['label'] === 'INTERNAL ID').value[0].value
+                    );
+                    resTotGroup.push([
+                        resTot[i-1].find(oI => oI['label'] === 'INTERNAL ID'),
+                        resTot[i-1].find(oI => oI['label'] === 'TYPE'),
+                        resTot[i-1].find(oI => oI['label'] === 'Numbering Flow ID'),
+                        resTot[i-1].find(oI => oI['label'] === 'Num. Sequence ID'),
+                        resTot[i-1].find(oI => oI['label'] === 'Tipo DOC ID'),
+                        resTot[i-1].find(oI => oI['label'] === 'Num Transaction Flow ID'),
+                        resTot[i-1].find(oI => oI['label'] === 'Tax is exempt'),
+                        resTot[i-1].find(oI => oI['label'] === 'Importo'),
+                        resTot[i-1].find(oI => oI['label'] === 'Item Class'),
+                        resTot[i-1].find(oI => oI['label'] === 'Customer Language'),
+                        resTot[i-1].find(oI => oI['label'] === 'EN - Item Desc'),
+                        resTot[i-1].find(oI => oI['label'] === 'IT - Item Desc'),
+                        resTot[i-1].find(oI => oI['label'] === 'DE - Item Desc'),
+                        resTot[i-1].find(oI => oI['label'] === 'Stampa Desc'),
+                        resTot[i-1].find(oI => oI['label'] === 'Start Date'),
+                        resTot[i-1].find(oI => oI['label'] === 'End Date'),
+                        { 'items': lineArr }
+
+
+                        // {
+                        //     name: "custcolxxns_data_competenza_da",
+                        //     label: "Anno Budget",
+                        //     value: res[i].find(oI => oI['label'] === 'Anno Budget').value
+                        // },
+                        // {
+                        //     name: "formulatext",
+                        //     label: "Ufficio",
+                        //     value: res[i].find(oI => oI['label'] === 'Ufficio').value
+                        // },
+                        // {
+                        //     name: "importoMaggiore",
+                        //     label: "Importo Maggiore",
+                        //     value: importoMaggiore
+                        // }
+                    ]);
+
+                    idPre = '';
+                    idPre = resTot[i].find(oI => oI['label'] === 'INTERNAL ID').value[0].value;
+                    lineArr = [];
+                    lineArr.push(
+                        {
+                            'Line Unique Key': resTot[i].find(oI => oI['label'] === 'Line Unique Key').value,
+                            'Market ID': resTot[i].find(oI => oI['label'] === 'Market ID').value
+                        }
+                    )
+                } else if (
+                    idPre === resTot[i].find(oI => oI['label'] === 'INTERNAL ID').value[0].value &&
+                    i === (resTot.length - 1)
+                ) {
+                    log.debug('LAST RECORD else[' + i + ']',
+                        idPre + ' ==>>> ' + resTot[i].find(oI => oI['label'] === 'INTERNAL ID').value[0].value
+                    );
+                    // Nell'ultimo record devo caricare anche l'ultima linea
+                    lineArr.push(
+                        {
+                            'Line Unique Key': resTot[i].find(oI => oI['label'] === 'Line Unique Key').value,
+                            'Market ID': resTot[i].find(oI => oI['label'] === 'Market ID').value
+                        }
+                    );
+                    resTotGroup.push([
+                        resTot[i-1].find(oI => oI['label'] === 'INTERNAL ID'),
+                        resTot[i-1].find(oI => oI['label'] === 'TYPE'),
+                        resTot[i-1].find(oI => oI['label'] === 'Numbering Flow ID'),
+                        resTot[i-1].find(oI => oI['label'] === 'Num. Sequence ID'),
+                        resTot[i-1].find(oI => oI['label'] === 'Tipo DOC ID'),
+                        resTot[i-1].find(oI => oI['label'] === 'Num Transaction Flow ID'),
+                        resTot[i-1].find(oI => oI['label'] === 'Tax is exempt'),
+                        resTot[i-1].find(oI => oI['label'] === 'Importo'),
+                        resTot[i-1].find(oI => oI['label'] === 'Item Class'),
+                        resTot[i-1].find(oI => oI['label'] === 'Customer Language'),
+                        resTot[i-1].find(oI => oI['label'] === 'EN - Item Desc'),
+                        resTot[i-1].find(oI => oI['label'] === 'IT - Item Desc'),
+                        resTot[i-1].find(oI => oI['label'] === 'DE - Item Desc'),
+                        resTot[i-1].find(oI => oI['label'] === 'Stampa Desc'),
+                        resTot[i-1].find(oI => oI['label'] === 'Start Date'),
+                        resTot[i-1].find(oI => oI['label'] === 'End Date'),
+                        { 'items': lineArr }
+                    ]);
+                } // ultima iterazione della SS
+
+            } // Fine ciclo risultati SS
+
+            log.debug('resTotGroup', resTotGroup);
+
+
             // SS da utilizzare: customsearch_check_vat_inv_nc_header
-            return resTot;
+            return resTotGroup;
         };
 
         /**
@@ -167,7 +290,10 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                 log.debug('Classe:', res.find(oI => oI['label'] === 'Item Class'));
                 log.debug('Customer Language:', res.find(oI => oI['label'] === 'Customer Language'));
                 // Creazione del campo Descrizione, con la concatenazione della data.
-                if (['Connect', 'Pricing', 'PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)) {
+                log.debug('Stampa Desc:', res.find(oI => oI['label'] === 'Stampa Desc'));
+                if (res.find(oI => oI['label'] === 'Stampa Desc').value &&
+                    res.find(oI => oI['label'] === 'Stampa Desc').value === 'T') {
+                    // if (['Connect', 'Pricing', 'PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)) {
                     log.debug('classe trovata');
                     if (res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'en_US') {
                         var campoDescrizione = "EN - Item Desc";
@@ -188,48 +314,72 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                     log.debug('Descrizione:', descrizione)
                 }
 
+                // Loop for in lines "items"
+                var items = res.find(oI => oI['items']).items;
+                log.debug('items', items);
+                // {
+                //     items: [
+                //        {
+                //           "Line Unique Key": "31699",
+                //           "Market ID": "4"
+                //        },
+                //        {
+                //           "Line Unique Key": "31699",
+                //           "Market ID": "4"
+                //        }
+                //     ]
+                //  }
 
-                var lineNumber = rec.findSublistLineWithValue({
-                    sublistId: 'item',  // or 'expense' or other sublist id
-                    fieldId: 'lineuniquekey',    // the field you're searching for
-                    value: res.find(oI => oI['label'] === 'Line Unique Key').value       // the value you're looking for
-                });
+                for (var i = 0; i < items.length; i++) {
+                    log.debug('items[' + i + ']', items[i]);
+                   
+                    var lineNumber = rec.findSublistLineWithValue({
+                        sublistId: 'item',  // or 'expense' or other sublist id
+                        fieldId: 'lineuniquekey',    // the field you're searching for
+                        value: items[i]['Line Unique Key']       // the value you're looking for
+                    });
 
-                // If you need to edit the line after finding it, you must select it
-                if (lineNumber !== -1) {
-                    rec.selectLine({
-                        sublistId: 'item',
-                        line: lineNumber
-                    });
-                    log.debug('Linea trovata!!', lineNumber);
-                    rec.setCurrentSublistValue({
-                        sublistId: 'item',
-                        fieldId: 'cseg1',
-                        value: res.find(oI => oI['label'] === 'Market ID').value,
-                    });
-                    if (['Connect', 'Pricing', 'PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)) {
+                    // If you need to edit the line after finding it, you must select it
+                    if (lineNumber !== -1) {
+                        rec.selectLine({
+                            sublistId: 'item',
+                            line: lineNumber
+                        });
+                        log.debug('Linea trovata!!', lineNumber);
+                        log.debug('item cseg1:', items[i]['Market ID'])
                         rec.setCurrentSublistValue({
                             sublistId: 'item',
-                            fieldId: 'description',
-                            value: descrizione,
+                            fieldId: 'cseg1',
+                            value: items[i]['Market ID'],
                         });
-                    }
-                    rec.setCurrentSublistValue({
-                        sublistId: 'item',
-                        fieldId: 'cseg1',
-                        value: res.find(oI => oI['label'] === 'Market ID').value,
-                    });
+                        // if (['Connect', 'Pricing', 'PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)) {
+                        if (res.find(oI => oI['label'] === 'Stampa Desc').value &&
+                            res.find(oI => oI['label'] === 'Stampa Desc').value === 'T') {
+                            rec.setCurrentSublistValue({
+                                sublistId: 'item',
+                                fieldId: 'description',
+                                value: descrizione,
+                            });
+                        }
+                        // rec.setCurrentSublistValue({
+                        //     sublistId: 'item',
+                        //     fieldId: 'cseg1',
+                        //     value: res.find(oI => oI['label'] === 'Market ID').value,
+                        // });
 
-                    rec.commitLine({
-                        sublistId: 'item'
-                    });
-                } else {
-                    log.debug('Linea non trovata!!', lineNumber);
-                    var esito = 'KO';
-                    var errCode = 'LINEA NON TROVATA';
-                    var errDescr = 'Il valore del campo "lineuniquekey" non corrisponde a nessuna linea del record.';
-                    var errLineCode = 'Linea 145';
+                        rec.commitLine({
+                            sublistId: 'item'
+                        });
+                    } else {
+                        log.debug('Linea non trovata!!', lineNumber);
+                        var esito = 'KO';
+                        var errCode = 'LINEA NON TROVATA';
+                        var errDescr = 'Il valore del campo "lineuniquekey" non corrisponde a nessuna linea del record.';
+                        var errLineCode = 'Linea 145';
+                    }
                 }
+
+
 
                 // var nItems = rec.getLineCount({ sublistId: 'item' });
                 // // Nel caso la SS sia per linea avrò anche il campo di linea, poi vedo...

@@ -51,11 +51,11 @@ define(["N/search"], function (search) {
     var itemSearchObj = search.load({
       id: SavedSearch,
     });
-    log.debug("FIltri SS Originali", itemSearchObj.filters);
+    // log.debug("FIltri SS Originali", itemSearchObj.filters);
     if (dynamicFilters[0]) {
       itemSearchObj.filters = itemSearchObj.filters.concat(dynamicFilters);
     }
-    log.debug("FIltri SS Completi", itemSearchObj.filters);
+    // log.debug("FIltri SS Completi", itemSearchObj.filters);
     var arrItems = [];
 
     var searchResultCount = itemSearchObj.runPaged().count;
