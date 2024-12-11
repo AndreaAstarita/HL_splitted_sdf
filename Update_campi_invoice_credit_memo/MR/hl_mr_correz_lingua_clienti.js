@@ -79,10 +79,22 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                 }));
                 log.debug('valore SS New Language', res.find(oI => oI['label'] === 'New Language').value);
 
-                rec.setValue({
-                    fieldId: 'language',
-                    value: res.find(oI => oI['label'] === 'New Language').value
-                })
+                // Condizione sulla lingua:
+                if(res.find(oI => oI['label'] === 'New Language').value !== res.find(oI => oI['label'] === 'Language').value[0].value){
+                    rec.setValue({
+                        fieldId: 'language',
+                        value: res.find(oI => oI['label'] === 'New Language').value
+                    })
+                }
+                log.debug('Payment Method ID:', res.find(oI => oI['label'] === 'Payment Method ID'));
+                // Condizione sul Payment Method:
+                if(res.find(oI => oI['label'] === 'Payment Method ID') && res.find(oI => oI['label'] === 'Payment Method ID').value !== ''){
+                    log.debug('Payment Method ID: non nullo')
+                    rec.setValue({
+                        fieldId: 'custentity_nexil_payment_method',
+                        value: res.find(oI => oI['label'] === 'Payment Method ID').value
+                    })
+                }
 
                 rec.save();
                 log.debug('Record aggiornato con successo:', recId);

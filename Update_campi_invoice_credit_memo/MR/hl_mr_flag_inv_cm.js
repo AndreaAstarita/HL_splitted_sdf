@@ -146,6 +146,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                         resTot[i-1].find(oI => oI['label'] === 'Stampa Desc'),
                         resTot[i-1].find(oI => oI['label'] === 'Start Date'),
                         resTot[i-1].find(oI => oI['label'] === 'End Date'),
+                        resTot[i-1].find(oI => oI['label'] === 'Company Bank ID'),
                         { 'items': lineArr }
 
 
@@ -206,6 +207,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                         resTot[i-1].find(oI => oI['label'] === 'Stampa Desc'),
                         resTot[i-1].find(oI => oI['label'] === 'Start Date'),
                         resTot[i-1].find(oI => oI['label'] === 'End Date'),
+                        resTot[i-1].find(oI => oI['label'] === 'Company Bank ID'),
                         { 'items': lineArr }
                     ]);
                 } // ultima iterazione della SS
@@ -277,7 +279,10 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                 rec.setValue({ fieldId: 'custbody_nexil_numb_seqref', value: res.find(oI => oI['label'] === 'Num. Sequence ID').value });
                 rec.setValue({ fieldId: 'custbody_nexil_eleinv_doctype', value: res.find(oI => oI['label'] === 'Tipo DOC ID').value });
                 rec.setValue({ fieldId: 'custbody_nexil_numb_ftxref', value: res.find(oI => oI['label'] === 'Num Transaction Flow ID').value });
-
+                rec.setValue({ fieldId: 'custbody_nexil_ep_sale_companybank', value: res.find(oI => oI['label'] === 'Company Bank ID').value });
+                log.debug('Company Bank ID:', res.find(oI => oI['label'] === 'Company Bank ID'));
+                var numberFlowName = rec.getText({ fieldId: 'custbody_nexil_numb_flowref'});
+                log.debug('numberFlowName:', numberFlowName);
                 log.debug('prima degli items');
                 rec.setValue({ fieldId: 'custbody_nexil_numb_forcerenum', value: true });
                 rec.setValue({ fieldId: 'custbody_hl_da_elaborare', value: false });
@@ -478,6 +483,8 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                 recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_docnum', value: docNum });
                 recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_esito', value: esito });
                 recLog.setValue({ fieldId: 'custrecord_logs_hl_mr_flag_inv_cm_date', value: new Date() });
+                recLog.setValue({ fieldId: 'custrecord_numbering_flow', value: numberFlowName });
+                
                 recLog.setValue({ fieldId: 'custrecord_error_code', value: errCode });
                 recLog.setValue({ fieldId: 'custrecord_error_description', value: errDescr });
                 recLog.setValue({ fieldId: 'custrecord_line_of_error', value: errLineCode });
