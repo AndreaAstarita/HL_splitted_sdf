@@ -127,6 +127,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                         resTot[i].find(oI => oI['label'] === 'Start Date'),
                         resTot[i].find(oI => oI['label'] === 'End Date'),
                         resTot[i].find(oI => oI['label'] === 'Company Bank ID'),
+                        resTot[i].find(oI => oI['label'] === 'Payment Method ID'),
                         { 'items': lineArr }
                     ]);
                 } else if (i === 0) {
@@ -176,6 +177,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                         resTot[i - 1].find(oI => oI['label'] === 'Start Date'),
                         resTot[i - 1].find(oI => oI['label'] === 'End Date'),
                         resTot[i - 1].find(oI => oI['label'] === 'Company Bank ID'),
+                        resTot[i - 1].find(oI => oI['label'] === 'Payment Method ID'),
                         { 'items': lineArr }
 
 
@@ -237,6 +239,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                         resTot[i - 1].find(oI => oI['label'] === 'Start Date'),
                         resTot[i - 1].find(oI => oI['label'] === 'End Date'),
                         resTot[i - 1].find(oI => oI['label'] === 'Company Bank ID'),
+                        resTot[i - 1].find(oI => oI['label'] === 'Payment Method ID'),
                         { 'items': lineArr }
                     ]);
                 } // ultima iterazione della SS
@@ -304,11 +307,25 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                 } else if (recType === 'creditmemo') {
                     rec.setValue({ fieldId: 'customform', value: formCreditMemo });
                 }
-                rec.setValue({ fieldId: 'custbody_nexil_numb_flowref', value: res.find(oI => oI['label'] === 'Numbering Flow ID').value });
-                rec.setValue({ fieldId: 'custbody_nexil_numb_seqref', value: res.find(oI => oI['label'] === 'Num. Sequence ID').value });
-                rec.setValue({ fieldId: 'custbody_nexil_eleinv_doctype', value: res.find(oI => oI['label'] === 'Tipo DOC ID').value });
-                rec.setValue({ fieldId: 'custbody_nexil_numb_ftxref', value: res.find(oI => oI['label'] === 'Num Transaction Flow ID').value });
-                rec.setValue({ fieldId: 'custbody_nexil_ep_sale_companybank', value: res.find(oI => oI['label'] === 'Company Bank ID').value });
+                if (res.find(oI => oI['label'] === 'Numbering Flow ID').value !== '') {
+                    rec.setValue({ fieldId: 'custbody_nexil_numb_flowref', value: res.find(oI => oI['label'] === 'Numbering Flow ID').value });
+                }
+                if (res.find(oI => oI['label'] === 'Num. Sequence ID').value !== '') {
+                    rec.setValue({ fieldId: 'custbody_nexil_numb_seqref', value: res.find(oI => oI['label'] === 'Num. Sequence ID').value });
+                }
+                if (res.find(oI => oI['label'] === 'Tipo DOC ID').value !== '') {
+                    rec.setValue({ fieldId: 'custbody_nexil_eleinv_doctype', value: res.find(oI => oI['label'] === 'Tipo DOC ID').value });
+                }
+                if (res.find(oI => oI['label'] === 'Num Transaction Flow ID').value !== '') {
+                    rec.setValue({ fieldId: 'custbody_nexil_numb_ftxref', value: res.find(oI => oI['label'] === 'Num Transaction Flow ID').value });
+                }
+                if (res.find(oI => oI['label'] === 'Company Bank ID').value !== '') {
+                    rec.setValue({ fieldId: 'custbody_nexil_ep_sale_companybank', value: res.find(oI => oI['label'] === 'Company Bank ID').value });
+                }
+                if (res.find(oI => oI['label'] === 'Payment Method ID').value !== '') {
+                    rec.setValue({ fieldId: 'custbody_nexil_payment_method', value: res.find(oI => oI['label'] === 'Payment Method ID').value });
+                }
+                log.debug('Payment Method:', res.find(oI => oI['label'] === 'Payment Method ID'));
                 log.debug('Company Bank ID:', res.find(oI => oI['label'] === 'Company Bank ID'));
                 var numberFlowName = rec.getText({ fieldId: 'custbody_nexil_numb_flowref' });
                 log.debug('numberFlowName:', numberFlowName);
