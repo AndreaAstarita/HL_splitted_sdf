@@ -25,7 +25,7 @@ define(['N/file', 'N/log', 'N/encode','N/record'], (file, log, encode, record) =
 
             // Save the content as a PDF file in the file cabinet
             const pdfFile = file.create({
-                name: 'Extracted_Attachment.pdf',
+                name: 'Extracted_Attachment.pdf', // Internal ID Invoice '_' data della fattura
                 fileType: file.Type.PDF,
                 contents: binaryContent,
                 encoding: file.Encoding.BASE_64, // Specify base64 encoding for binary file
