@@ -33,7 +33,7 @@ define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', '.
                 });
                 var idfile = res.find(oI => oI['label'] === "File").value[0].value;
                 var dataInvoice = res.find(oI => oI['label'] === "Date").value;
-                var invoiceId = res.find(oI => oI['label'] === "Internal ID").value[0].value;
+                var invoiceId = res.find(oI => oI['label'] === "Invoice id").value[0].value;
                 var referenceId = res.find(oI => oI['label'] === "Reference ID").value;
                 log.debug('idfile', idfile);
                 var xmlFile = file.load({
@@ -86,7 +86,7 @@ define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', '.
                     chargebeeId: referenceId,
                     pdfUrl: prefixUrl+urlFile
                 };
-                // https://9619688-sb1.app.netsuite.com/
+                // https://9619688-sb1.app.netsuite.com/    
                 // Make API call to SmartPricing
                 const response = makeApiCall(data);
 
@@ -106,8 +106,10 @@ define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', '.
             try {
                 const response = JSON.parse(context.values[0]);
                 const invoiceId = context.key;
-                log.debug('response', response)
-                if (response.success) {
+                log.debug('response', response);
+                log.debug('invoiceId', invoiceId);
+                if (!response.hasOwnProperty("error")) {
+                    log.debug('Nessun errore di invio del record');
                     // Update invoice to mark as sent
                     record.submitFields({
                         type: record.Type.INVOICE,
@@ -133,8 +135,8 @@ define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', '.
         const summarize = (context) => {
             log.audit({
                 title: 'SmartPricing Invoice Sync Summary',
-                details: 'Total processed: ' + context.inputSummary.total +
-                    ', With errors: ' + context.inputSummary.error
+                details: 'Statistics: ' + context +
+                    '<br>, With errors: ' + context.inputSummary.error
             });
         };
 
