@@ -128,6 +128,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                         resTot[i].find(oI => oI['label'] === 'End Date'),
                         resTot[i].find(oI => oI['label'] === 'Company Bank ID'),
                         resTot[i].find(oI => oI['label'] === 'Payment Method ID'),
+                        resTot[i].find(oI => oI['label'] === 'Force Renum'),
                         { 'items': lineArr }
                     ]);
                 } else if (i === 0) {
@@ -141,8 +142,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                     );
                     log.debug('lineArr', lineArr);
                 } else if (
-                    idPre === resTot[i].find(oI => oI['label'] === 'INTERNAL ID').value[0].value &&
-                    i !== (resTot.length - 1)
+                    idPre === resTot[i].find(oI => oI['label'] === 'INTERNAL ID').value[0].value
                 ) {
                     log.debug('stesso ID', 'Line Unique ID: ' + resTot[i].find(oI => oI['label'] === 'Line Unique Key').value);
                     log.debug('stesso ID', 'Internal ID: ' + resTot[i].find(oI => oI['label'] === 'INTERNAL ID').value[0].value);
@@ -154,6 +154,31 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                         }
                     );
                     log.debug('lineArr', lineArr);
+                    if (i === (resTot.length - 1)) {
+                        log.debug('LAST RECORD');
+                        resTotGroup.push([
+                            resTot[i].find(oI => oI['label'] === 'INTERNAL ID'),
+                            resTot[i].find(oI => oI['label'] === 'TYPE'),
+                            resTot[i].find(oI => oI['label'] === 'Numbering Flow ID'),
+                            resTot[i].find(oI => oI['label'] === 'Num. Sequence ID'),
+                            resTot[i].find(oI => oI['label'] === 'Tipo DOC ID'),
+                            resTot[i].find(oI => oI['label'] === 'Num Transaction Flow ID'),
+                            resTot[i].find(oI => oI['label'] === 'Tax is exempt'),
+                            resTot[i].find(oI => oI['label'] === 'Importo'),
+                            resTot[i].find(oI => oI['label'] === 'Item Class'),
+                            resTot[i].find(oI => oI['label'] === 'Customer Language'),
+                            resTot[i].find(oI => oI['label'] === 'EN - Item Desc'),
+                            resTot[i].find(oI => oI['label'] === 'IT - Item Desc'),
+                            resTot[i].find(oI => oI['label'] === 'DE - Item Desc'),
+                            resTot[i].find(oI => oI['label'] === 'Stampa Desc'),
+                            resTot[i].find(oI => oI['label'] === 'Start Date'),
+                            resTot[i].find(oI => oI['label'] === 'End Date'),
+                            resTot[i].find(oI => oI['label'] === 'Company Bank ID'),
+                            resTot[i].find(oI => oI['label'] === 'Payment Method ID'),
+                            resTot[i].find(oI => oI['label'] === 'Force Renum'),
+                            { 'items': lineArr }
+                        ]);
+                    }
 
                 } else if (idPre !== resTot[i].find(oI => oI['label'] === 'INTERNAL ID').value[0].value) {
                     log.debug('else[' + i + ']',
@@ -178,6 +203,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                         resTot[i - 1].find(oI => oI['label'] === 'End Date'),
                         resTot[i - 1].find(oI => oI['label'] === 'Company Bank ID'),
                         resTot[i - 1].find(oI => oI['label'] === 'Payment Method ID'),
+                        resTot[i - 1].find(oI => oI['label'] === 'Force Renum'),
                         { 'items': lineArr }
 
 
@@ -206,43 +232,34 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                             'Line Unique Key': resTot[i].find(oI => oI['label'] === 'Line Unique Key').value,
                             'Market ID': resTot[i].find(oI => oI['label'] === 'Market ID').value
                         }
-                    )
-                } else if (
-                    idPre === resTot[i].find(oI => oI['label'] === 'INTERNAL ID').value[0].value &&
-                    i === (resTot.length - 1)
-                ) {
-                    log.debug('LAST RECORD else[' + i + ']',
-                        idPre + ' ==>>> ' + resTot[i].find(oI => oI['label'] === 'INTERNAL ID').value[0].value
                     );
-                    // Nell'ultimo record devo caricare anche l'ultima linea
-                    lineArr.push(
-                        {
-                            'Line Unique Key': resTot[i].find(oI => oI['label'] === 'Line Unique Key').value,
-                            'Market ID': resTot[i].find(oI => oI['label'] === 'Market ID').value
-                        }
-                    );
-                    resTotGroup.push([
-                        resTot[i - 1].find(oI => oI['label'] === 'INTERNAL ID'),
-                        resTot[i - 1].find(oI => oI['label'] === 'TYPE'),
-                        resTot[i - 1].find(oI => oI['label'] === 'Numbering Flow ID'),
-                        resTot[i - 1].find(oI => oI['label'] === 'Num. Sequence ID'),
-                        resTot[i - 1].find(oI => oI['label'] === 'Tipo DOC ID'),
-                        resTot[i - 1].find(oI => oI['label'] === 'Num Transaction Flow ID'),
-                        resTot[i - 1].find(oI => oI['label'] === 'Tax is exempt'),
-                        resTot[i - 1].find(oI => oI['label'] === 'Importo'),
-                        resTot[i - 1].find(oI => oI['label'] === 'Item Class'),
-                        resTot[i - 1].find(oI => oI['label'] === 'Customer Language'),
-                        resTot[i - 1].find(oI => oI['label'] === 'EN - Item Desc'),
-                        resTot[i - 1].find(oI => oI['label'] === 'IT - Item Desc'),
-                        resTot[i - 1].find(oI => oI['label'] === 'DE - Item Desc'),
-                        resTot[i - 1].find(oI => oI['label'] === 'Stampa Desc'),
-                        resTot[i - 1].find(oI => oI['label'] === 'Start Date'),
-                        resTot[i - 1].find(oI => oI['label'] === 'End Date'),
-                        resTot[i - 1].find(oI => oI['label'] === 'Company Bank ID'),
-                        resTot[i - 1].find(oI => oI['label'] === 'Payment Method ID'),
-                        { 'items': lineArr }
-                    ]);
-                } // ultima iterazione della SS
+                    // Nel caso sia l'ultimo record allora devo scriverlo, dopo aver scritto il precedente
+                    if (i === (resTot.length - 1)) {
+                        log.debug('LAST RECORD');
+                        resTotGroup.push([
+                            resTot[i].find(oI => oI['label'] === 'INTERNAL ID'),
+                            resTot[i].find(oI => oI['label'] === 'TYPE'),
+                            resTot[i].find(oI => oI['label'] === 'Numbering Flow ID'),
+                            resTot[i].find(oI => oI['label'] === 'Num. Sequence ID'),
+                            resTot[i].find(oI => oI['label'] === 'Tipo DOC ID'),
+                            resTot[i].find(oI => oI['label'] === 'Num Transaction Flow ID'),
+                            resTot[i].find(oI => oI['label'] === 'Tax is exempt'),
+                            resTot[i].find(oI => oI['label'] === 'Importo'),
+                            resTot[i].find(oI => oI['label'] === 'Item Class'),
+                            resTot[i].find(oI => oI['label'] === 'Customer Language'),
+                            resTot[i].find(oI => oI['label'] === 'EN - Item Desc'),
+                            resTot[i].find(oI => oI['label'] === 'IT - Item Desc'),
+                            resTot[i].find(oI => oI['label'] === 'DE - Item Desc'),
+                            resTot[i].find(oI => oI['label'] === 'Stampa Desc'),
+                            resTot[i].find(oI => oI['label'] === 'Start Date'),
+                            resTot[i].find(oI => oI['label'] === 'End Date'),
+                            resTot[i].find(oI => oI['label'] === 'Company Bank ID'),
+                            resTot[i].find(oI => oI['label'] === 'Payment Method ID'),
+                            resTot[i].find(oI => oI['label'] === 'Force Renum'),
+                            { 'items': lineArr }
+                        ]);
+                    }
+                } // CAso di ID diversi
 
             } // Fine ciclo risultati SS
 
@@ -330,7 +347,11 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                 var numberFlowName = rec.getText({ fieldId: 'custbody_nexil_numb_flowref' });
                 log.debug('numberFlowName:', numberFlowName);
                 log.debug('prima degli items');
-                rec.setValue({ fieldId: 'custbody_nexil_numb_forcerenum', value: true });
+                // CONDIZIONE SULLO STACCO DEL PROTOCOLLO
+                if (res.find(oI => oI['label'] === 'Force Renum').value === "") {
+                    rec.setValue({ fieldId: 'custbody_nexil_numb_forcerenum', value: true });
+                }
+
                 rec.setValue({ fieldId: 'custbody_hl_da_elaborare', value: false });
 
                 if ((res.find(oI => oI['label'] === 'Tax is exempt').value.toUpperCase() === 'EXEMPT') &&
