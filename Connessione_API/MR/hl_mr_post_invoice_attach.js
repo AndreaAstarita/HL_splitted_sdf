@@ -151,6 +151,8 @@ define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', '.
             //   "netsuite_invoice_pdf_url": "https://9619688-sb1.app.netsuite.com/core/media/media.nl?id=32653&c=9619688_SB1&h=ydH2Z95RzyGnhGpyq_4XbGuqQOqwR6exJNpoHI7VvoJBR4oB&_xt=.pdf"
             // }'
 
+            // IN PRODUZIONE: https://gateway-api.smartpricing.it/v1/netsuite/invoice_pdf
+            // IN SANDBOX: https://gateway-api-stage-v2.smartpricing.it/v1/netsuite/invoice_pdf
             const API_URL = 'https://gateway-api-stage-v2.smartpricing.it/v1/netsuite/invoice_pdf';
 
             // TODO: Store credentials securely and retrieve them
