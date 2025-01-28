@@ -95,6 +95,17 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                         value: res.find(oI => oI['label'] === 'Payment Method ID').value
                     })
                 }
+                // ---------- Aggiungo modifica sulla PIVA ------------ //
+                log.debug('PIVA:', res.find(oI => oI['label'] === 'PIVA'));
+                // Se la piva è popolata la aggiungo al campo vatregnum
+                if(res.find(oI => oI['label'] === 'PIVA') && res.find(oI => oI['label'] === 'PIVA').value !== ''){
+                    log.debug('PIVA: non nullo')
+                    rec.setValue({
+                        fieldId: 'vatregnumber',
+                        value: res.find(oI => oI['label'] === 'PIVA').value
+                    })
+                }
+                //------------------------- Fine aggiunta ---------------------------- //
 
                 rec.save();
                 log.debug('Record aggiornato con successo:', recId);
