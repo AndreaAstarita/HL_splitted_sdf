@@ -107,6 +107,33 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                 }
                 //------------------------- Fine aggiunta ---------------------------- //
 
+                 // ---------- Aggiungo modifica sul campo formula text "Action" ------------ //
+                 log.debug('Action:', res.find(oI => oI['label'] === 'Action'));
+                 // Se la piva è popolata la aggiungo al campo vatregnum
+                 if(res.find(oI => oI['label'] === 'Action') && res.find(oI => oI['label'] === 'Action').value === 'CF'){
+                     log.debug('Action: CF')
+                     // Se il campo è a CF:
+                    //  if(rec.getValue({ fieldId: 'custentity_nexil_fiscal_code' }) === "CF"){
+                         // Se il campo è popolato:
+                         rec.setValue({
+                             fieldId: 'custentity_nexil_fiscal_code',
+                             value: null
+                         })
+                    //  }
+                     
+                 }else if(res.find(oI => oI['label'] === 'Action') && res.find(oI => oI['label'] === 'Action').value === 'PIVA'){
+                     log.debug('Action: PIVA')
+                     // Se il campo è a PIVA:
+                    //  if(rec.getValue({ fieldId: 'vatregnumber' }) === "PIVA"){
+                         // Se il campo è popolato:
+                         rec.setValue({
+                             fieldId: 'vatregnumber',
+                             value: null
+                         })
+                    //  }
+                 }
+                 //------------------------- Fine aggiunta ---------------------------- //
+
                 rec.save();
                 log.debug('Record aggiornato con successo:', recId);
                 if (!esito) {
