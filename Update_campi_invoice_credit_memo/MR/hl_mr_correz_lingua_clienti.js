@@ -95,15 +95,23 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                         value: res.find(oI => oI['label'] === 'Payment Method ID').value
                     })
                 }
-                // ---------- Aggiungo modifica sulla PIVA ------------ //
-                log.debug('PIVA:', res.find(oI => oI['label'] === 'PIVA'));
+                // ---------- Aggiungo modifica sulla PIVA: label NO VIES ------------ //
+                log.debug('PIVA:', res.find(oI => oI['label'] === 'NO VIES'));
                 // Se la piva è popolata la aggiungo al campo vatregnum
-                if(res.find(oI => oI['label'] === 'PIVA') && res.find(oI => oI['label'] === 'PIVA').value !== ''){
-                    log.debug('PIVA: non nullo')
+                if(res.find(oI => oI['label'] === 'NO VIES') && res.find(oI => oI['label'] === 'NO VIES').value === 'CF'){
+                    log.debug('NO VIES: CF')
+                    rec.setValue({
+                        fieldId: 'custentity_nexil_fiscal_code',
+                        value: rec.getValue({fieldId: 'custentity_hl_tax_reg_number_no_vies'})                    
+                    });
+                }else if(res.find(oI => oI['label'] === 'NO VIES') && res.find(oI => oI['label'] === 'NO VIES').value === 'PIVA'){
+                    log.debug('NO VIES: PIVA')
                     rec.setValue({
                         fieldId: 'vatregnumber',
-                        value: res.find(oI => oI['label'] === 'PIVA').value
-                    })
+                        value: rec.getValue({fieldId: 'custentity_hl_tax_reg_number_no_vies'})                    
+                    });
+                }else if(res.find(oI => oI['label'] === 'NO VIES') && res.find(oI => oI['label'] === 'NO VIES').value === ''){
+                    log.debug('NO VIES: nullo ==> nessuna azione')
                 }
                 //------------------------- Fine aggiunta ---------------------------- //
 
@@ -271,7 +279,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
             log.debug('idDeployment: ' + scriptObj.getParameter({ name: 'custscript_deployment_update_inv_cm' }));
             var idDeployment = scriptObj.getParameter({ name: 'custscript_deployment_update_inv_cm' });
 
-            // if(resumeScript.totalFailed ===0){
+            if(idScript){
                 var mrTask = task.create({
                     taskType: task.TaskType.MAP_REDUCE,
                     scriptId: idScript,
@@ -285,9 +293,9 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                     title: 'mrTaskId: ',
                     details: mrTaskId
                 });
-            // }else{
-            //     log.debug('ERRORE AGGIORNAMENTO CUSTOMERS:','NON POSSO LANCIARE LO SCRIPT DI AGGIORNAMENTO INVOICE E CM SE NON HO AGGIORNATO TUTTI I CUSTOMERS CORRETTAMENTE');
-            // }
+            }else{
+                log.audit('SCRIPT ID NON SETTATO:','non è stato settato il parametro Script ID e pertanto non viene richiamato alcuno script alla fine dello step Summarize.');
+            }
         };
 
         return {
