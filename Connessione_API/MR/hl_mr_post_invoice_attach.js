@@ -121,8 +121,16 @@ define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', '.
                 } else {
                     log.audit({
                         title: 'Invio non Riuscito:',
-                        details: 'Invoice ID: ' + invoiceId + '<br>Response: ' + response
+                        details: 'Invoice ID: ' + invoiceId + '<br>Response: ' + JSON.stringify(response)
                     });
+                    record.submitFields({
+                        type: record.Type.INVOICE,
+                        id: invoiceId,
+                        values: {
+                            'custbody_hl_error_transfer_pdf': 'Invoice ID: ' + invoiceId + '<br>Response: ' + JSON.stringify(response), // indicare l'errore di invio nell'Invoice
+                        }
+                    });
+                    // custbody_hl_error_transfer_pdf
                 }
             } catch (e) {
                 log.error({
