@@ -35,6 +35,22 @@ define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', '.
                 var dataInvoice = res.find(oI => oI['label'] === "Date").value;
                 var invoiceId = res.find(oI => oI['label'] === "Invoice id").value[0].value;
                 var referenceId = res.find(oI => oI['label'] === "Reference ID").value;
+                var transName = res.find(oI => oI['label'] === "Transaction").value[0].text;
+                try{
+                    var transType = res.find(oI => oI['label'] === "Tipologia transazione");
+                    log.debug('transType', transType);
+                }catch(e){
+                    log.debug('Errore in transType: <br>non esiste il campo nella SS', e);
+                }
+                
+                log.debug('transName', transName);
+                if(transName.includes("Credit Memo")){
+                    var recordType = "creditmemo";
+                }else{
+                    var recordType = "invoice";
+                }
+                log.debug('recordType', recordType);
+                
                 log.debug('idfile', idfile);
                 var xmlFile = file.load({
                     id: idfile
@@ -91,7 +107,7 @@ define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', '.
                 const response = makeApiCall(data);
 
                 context.write({
-                    key: invoiceId,
+                    key: invoiceId+':'+recordType,
                     value: response.body
                 });
             } catch (e) {
@@ -105,14 +121,16 @@ define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', '.
         const reduce = (context) => {
             try {
                 const response = JSON.parse(context.values[0]);
-                const invoiceId = context.key;
+                const invoiceId = (context.key).split(':')[0];
                 log.debug('response', response);
                 log.debug('invoiceId', invoiceId);
+                const recordType = (context.key).split(':')[1];
+                log.debug('recordType reduce', recordType);
                 if (!response.hasOwnProperty("error")) {
                     log.debug('Nessun errore di invio del record');
                     // Update invoice to mark as sent
                     record.submitFields({
-                        type: record.Type.INVOICE,
+                        type: recordType,
                         id: invoiceId,
                         values: {
                             'custbody_hl_pdf_invoice_created': true, // flag da mettere a true
@@ -124,7 +142,7 @@ define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', '.
                         details: 'Invoice ID: ' + invoiceId + '<br>Response: ' + JSON.stringify(response)
                     });
                     record.submitFields({
-                        type: record.Type.INVOICE,
+                        type: recordType,
                         id: invoiceId,
                         values: {
                             'custbody_hl_error_transfer_pdf': 'Invoice ID: ' + invoiceId + '<br>Response: ' + JSON.stringify(response), // indicare l'errore di invio nell'Invoice
