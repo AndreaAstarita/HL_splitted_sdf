@@ -93,6 +93,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
             var resExtraUe = ss_module.ssResults(ssRefExtraUe, []);
             const resTot = resIta.concat(resUe, resExtraUe);
             log.debug('resTot.count', resTot.length);
+            log.debug('resTot', resTot);
             var idPre = '';
             var resTotGroup = [];
             // var lineElement = {};
@@ -106,7 +107,14 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                     lineArr.push(
                         {
                             'Line Unique Key': resTot[i].find(oI => oI['label'] === 'Line Unique Key').value,
-                            'Market ID': resTot[i].find(oI => oI['label'] === 'Market ID').value
+                            'Market ID': resTot[i].find(oI => oI['label'] === 'Market ID').value,
+                            'Stampa Desc': resTot[i].find(oI => oI['label'] === 'Stampa Desc').value,
+                            'EN - Item Desc': resTot[i].find(oI => oI['label'] === 'EN - Item Desc').value,
+                            'IT - Item Desc': resTot[i].find(oI => oI['label'] === 'IT - Item Desc').value,
+                            'DE - Item Desc': resTot[i].find(oI => oI['label'] === 'DE - Item Desc').value,
+                            'Start Date': resTot[i].find(oI => oI['label'] === 'Start Date').value,
+                            'End Date': resTot[i].find(oI => oI['label'] === 'End Date').value,
+                            'Item Class': resTot[i].find(oI => oI['label'] === 'Item Class').value,
                         }
                     );
                     resTotGroup.push([
@@ -118,14 +126,14 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                         resTot[i].find(oI => oI['label'] === 'Num Transaction Flow ID'),
                         resTot[i].find(oI => oI['label'] === 'Tax is exempt'),
                         resTot[i].find(oI => oI['label'] === 'Importo'),
-                        resTot[i].find(oI => oI['label'] === 'Item Class'),
+                        // resTot[i].find(oI => oI['label'] === 'Item Class'),
                         resTot[i].find(oI => oI['label'] === 'Customer Language'),
-                        resTot[i].find(oI => oI['label'] === 'EN - Item Desc'),
-                        resTot[i].find(oI => oI['label'] === 'IT - Item Desc'),
-                        resTot[i].find(oI => oI['label'] === 'DE - Item Desc'),
-                        resTot[i].find(oI => oI['label'] === 'Stampa Desc'),
-                        resTot[i].find(oI => oI['label'] === 'Start Date'),
-                        resTot[i].find(oI => oI['label'] === 'End Date'),
+                        // resTot[i].find(oI => oI['label'] === 'EN - Item Desc'),
+                        // resTot[i].find(oI => oI['label'] === 'IT - Item Desc'),
+                        // resTot[i].find(oI => oI['label'] === 'DE - Item Desc'),
+                        // resTot[i].find(oI => oI['label'] === 'Stampa Desc'),
+                        // resTot[i].find(oI => oI['label'] === 'Start Date'),
+                        // resTot[i].find(oI => oI['label'] === 'End Date'),
                         resTot[i].find(oI => oI['label'] === 'Company Bank ID'),
                         resTot[i].find(oI => oI['label'] === 'Payment Method ID'),
                         resTot[i].find(oI => oI['label'] === 'Force Renum'),
@@ -137,7 +145,14 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                     lineArr.push(
                         {
                             'Line Unique Key': resTot[i].find(oI => oI['label'] === 'Line Unique Key').value,
-                            'Market ID': resTot[i].find(oI => oI['label'] === 'Market ID').value
+                            'Market ID': resTot[i].find(oI => oI['label'] === 'Market ID').value,
+                            'Stampa Desc': resTot[i].find(oI => oI['label'] === 'Stampa Desc').value,
+                            'EN - Item Desc': resTot[i].find(oI => oI['label'] === 'EN - Item Desc').value,
+                            'IT - Item Desc': resTot[i].find(oI => oI['label'] === 'IT - Item Desc').value,
+                            'DE - Item Desc': resTot[i].find(oI => oI['label'] === 'DE - Item Desc').value,
+                            'Start Date': resTot[i].find(oI => oI['label'] === 'Start Date').value,
+                            'End Date': resTot[i].find(oI => oI['label'] === 'End Date').value,
+                            'Item Class': resTot[i].find(oI => oI['label'] === 'Item Class').value
                         }
                     );
                     log.debug('lineArr', lineArr);
@@ -150,7 +165,14 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                     lineArr.push(
                         {
                             'Line Unique Key': resTot[i].find(oI => oI['label'] === 'Line Unique Key').value,
-                            'Market ID': resTot[i].find(oI => oI['label'] === 'Market ID').value
+                            'Market ID': resTot[i].find(oI => oI['label'] === 'Market ID').value,
+                            'Stampa Desc': resTot[i].find(oI => oI['label'] === 'Stampa Desc').value,
+                            'EN - Item Desc': resTot[i].find(oI => oI['label'] === 'EN - Item Desc').value,
+                            'IT - Item Desc': resTot[i].find(oI => oI['label'] === 'IT - Item Desc').value,
+                            'DE - Item Desc': resTot[i].find(oI => oI['label'] === 'DE - Item Desc').value,
+                            'Start Date': resTot[i].find(oI => oI['label'] === 'Start Date').value,
+                            'End Date': resTot[i].find(oI => oI['label'] === 'End Date').value,
+                            'Item Class': resTot[i].find(oI => oI['label'] === 'Item Class').value,
                         }
                     );
                     log.debug('lineArr', lineArr);
@@ -165,14 +187,14 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                             resTot[i].find(oI => oI['label'] === 'Num Transaction Flow ID'),
                             resTot[i].find(oI => oI['label'] === 'Tax is exempt'),
                             resTot[i].find(oI => oI['label'] === 'Importo'),
-                            resTot[i].find(oI => oI['label'] === 'Item Class'),
+                            // resTot[i].find(oI => oI['label'] === 'Item Class'),
                             resTot[i].find(oI => oI['label'] === 'Customer Language'),
-                            resTot[i].find(oI => oI['label'] === 'EN - Item Desc'),
-                            resTot[i].find(oI => oI['label'] === 'IT - Item Desc'),
-                            resTot[i].find(oI => oI['label'] === 'DE - Item Desc'),
-                            resTot[i].find(oI => oI['label'] === 'Stampa Desc'),
-                            resTot[i].find(oI => oI['label'] === 'Start Date'),
-                            resTot[i].find(oI => oI['label'] === 'End Date'),
+                            // resTot[i].find(oI => oI['label'] === 'EN - Item Desc'),
+                            // resTot[i].find(oI => oI['label'] === 'IT - Item Desc'),
+                            // resTot[i].find(oI => oI['label'] === 'DE - Item Desc'),
+                            // // resTot[i].find(oI => oI['label'] === 'Stampa Desc'),
+                            // resTot[i].find(oI => oI['label'] === 'Start Date'),
+                            // resTot[i].find(oI => oI['label'] === 'End Date'),
                             resTot[i].find(oI => oI['label'] === 'Company Bank ID'),
                             resTot[i].find(oI => oI['label'] === 'Payment Method ID'),
                             resTot[i].find(oI => oI['label'] === 'Force Renum'),
@@ -193,14 +215,14 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                         resTot[i - 1].find(oI => oI['label'] === 'Num Transaction Flow ID'),
                         resTot[i - 1].find(oI => oI['label'] === 'Tax is exempt'),
                         resTot[i - 1].find(oI => oI['label'] === 'Importo'),
-                        resTot[i - 1].find(oI => oI['label'] === 'Item Class'),
+                        // resTot[i - 1].find(oI => oI['label'] === 'Item Class'),
                         resTot[i - 1].find(oI => oI['label'] === 'Customer Language'),
-                        resTot[i - 1].find(oI => oI['label'] === 'EN - Item Desc'),
-                        resTot[i - 1].find(oI => oI['label'] === 'IT - Item Desc'),
-                        resTot[i - 1].find(oI => oI['label'] === 'DE - Item Desc'),
-                        resTot[i - 1].find(oI => oI['label'] === 'Stampa Desc'),
-                        resTot[i - 1].find(oI => oI['label'] === 'Start Date'),
-                        resTot[i - 1].find(oI => oI['label'] === 'End Date'),
+                        // resTot[i - 1].find(oI => oI['label'] === 'EN - Item Desc'),
+                        // resTot[i - 1].find(oI => oI['label'] === 'IT - Item Desc'),
+                        // resTot[i - 1].find(oI => oI['label'] === 'DE - Item Desc'),
+                        // // resTot[i - 1].find(oI => oI['label'] === 'Stampa Desc'),
+                        // resTot[i - 1].find(oI => oI['label'] === 'Start Date'),
+                        // resTot[i - 1].find(oI => oI['label'] === 'End Date'),
                         resTot[i - 1].find(oI => oI['label'] === 'Company Bank ID'),
                         resTot[i - 1].find(oI => oI['label'] === 'Payment Method ID'),
                         resTot[i - 1].find(oI => oI['label'] === 'Force Renum'),
@@ -230,7 +252,14 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                     lineArr.push(
                         {
                             'Line Unique Key': resTot[i].find(oI => oI['label'] === 'Line Unique Key').value,
-                            'Market ID': resTot[i].find(oI => oI['label'] === 'Market ID').value
+                            'Market ID': resTot[i].find(oI => oI['label'] === 'Market ID').value,
+                            'Stampa Desc': resTot[i].find(oI => oI['label'] === 'Stampa Desc').value,
+                            'EN - Item Desc': resTot[i].find(oI => oI['label'] === 'EN - Item Desc').value,
+                            'IT - Item Desc': resTot[i].find(oI => oI['label'] === 'IT - Item Desc').value,
+                            'DE - Item Desc': resTot[i].find(oI => oI['label'] === 'DE - Item Desc').value,
+                            'Start Date': resTot[i].find(oI => oI['label'] === 'Start Date').value,
+                            'End Date': resTot[i].find(oI => oI['label'] === 'End Date').value,
+                            'Item Class': resTot[i].find(oI => oI['label'] === 'Item Class').value,
                         }
                     );
                     // Nel caso sia l'ultimo record allora devo scriverlo, dopo aver scritto il precedente
@@ -245,14 +274,14 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                             resTot[i].find(oI => oI['label'] === 'Num Transaction Flow ID'),
                             resTot[i].find(oI => oI['label'] === 'Tax is exempt'),
                             resTot[i].find(oI => oI['label'] === 'Importo'),
-                            resTot[i].find(oI => oI['label'] === 'Item Class'),
+                            // resTot[i].find(oI => oI['label'] === 'Item Class'),
                             resTot[i].find(oI => oI['label'] === 'Customer Language'),
-                            resTot[i].find(oI => oI['label'] === 'EN - Item Desc'),
-                            resTot[i].find(oI => oI['label'] === 'IT - Item Desc'),
-                            resTot[i].find(oI => oI['label'] === 'DE - Item Desc'),
-                            resTot[i].find(oI => oI['label'] === 'Stampa Desc'),
-                            resTot[i].find(oI => oI['label'] === 'Start Date'),
-                            resTot[i].find(oI => oI['label'] === 'End Date'),
+                            // resTot[i].find(oI => oI['label'] === 'EN - Item Desc'),
+                            // resTot[i].find(oI => oI['label'] === 'IT - Item Desc'),
+                            // resTot[i].find(oI => oI['label'] === 'DE - Item Desc'),
+                            // // resTot[i].find(oI => oI['label'] === 'Stampa Desc'),
+                            // resTot[i].find(oI => oI['label'] === 'Start Date'),
+                            // resTot[i].find(oI => oI['label'] === 'End Date'),
                             resTot[i].find(oI => oI['label'] === 'Company Bank ID'),
                             resTot[i].find(oI => oI['label'] === 'Payment Method ID'),
                             resTot[i].find(oI => oI['label'] === 'Force Renum'),
@@ -361,30 +390,7 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
 
                 log.debug('Classe:', res.find(oI => oI['label'] === 'Item Class'));
                 log.debug('Customer Language:', res.find(oI => oI['label'] === 'Customer Language'));
-                // Creazione del campo Descrizione, con la concatenazione della data.
-                log.debug('Stampa Desc:', res.find(oI => oI['label'] === 'Stampa Desc'));
-                if (res.find(oI => oI['label'] === 'Stampa Desc').value &&
-                    res.find(oI => oI['label'] === 'Stampa Desc').value === 'T') {
-                    // if (['Connect', 'Pricing', 'PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)) {
-                    log.debug('classe trovata');
-                    if (res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'en_US') {
-                        var campoDescrizione = "EN - Item Desc";
-                        var descrizione = res.find(oI => oI['label'] === campoDescrizione).value + ' from ' +
-                            res.find(oI => oI['label'] === 'Start Date').value + ' to ' +
-                            res.find(oI => oI['label'] === 'End Date').value;
-                    } else if (res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'it_IT') {
-                        var campoDescrizione = "IT - Item Desc";
-                        var descrizione = res.find(oI => oI['label'] === campoDescrizione).value + ' dal ' +
-                            res.find(oI => oI['label'] === 'Start Date').value + ' al ' +
-                            res.find(oI => oI['label'] === 'End Date').value;
-                    } else if (res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'de_DE') {
-                        var campoDescrizione = "DE - Item Desc";
-                        var descrizione = res.find(oI => oI['label'] === campoDescrizione).value + ' vom ' +
-                            res.find(oI => oI['label'] === 'Start Date').value + ' bis ' +
-                            res.find(oI => oI['label'] === 'End Date').value;
-                    }
-                    log.debug('Descrizione:', descrizione)
-                }
+
 
                 // Loop for in lines "items"
                 var items = res.find(oI => oI['items']).items;
@@ -424,15 +430,37 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                             fieldId: 'cseg1',
                             value: items[i]['Market ID'],
                         });
-                        // if (['Connect', 'Pricing', 'PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)) {
-                        if (res.find(oI => oI['label'] === 'Stampa Desc').value &&
-                            res.find(oI => oI['label'] === 'Stampa Desc').value === 'T') {
+                        // Creazione del campo Descrizione, con la concatenazione della data.
+                        log.debug('Stampa Desc:', items[i]['Stampa Desc']);
+                        if (items[i]['Stampa Desc'] &&
+                            items[i]['Stampa Desc'] === 'T') {
+                            // if (['Connect', 'Pricing', 'PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)) {
+                            log.debug('Descrizione trovata');
+                            if (res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'en_US') {
+                                var campoDescrizione = "EN - Item Desc";
+                                var descrizione = items[i][campoDescrizione] + ' from ' +
+                                    items[i]['Start Date'] + ' to ' +
+                                    items[i]['End Date'];
+                            } else if (res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'it_IT') {
+                                var campoDescrizione = "IT - Item Desc";
+                                var descrizione = items[i][campoDescrizione] + ' dal ' +
+                                    items[i]['Start Date'] + ' al ' +
+                                    items[i]['End Date'];
+                            } else if (res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'de_DE') {
+                                var campoDescrizione = "DE - Item Desc";
+                                var descrizione = items[i][campoDescrizione] + ' vom ' +
+                                    items[i]['Start Date'] + ' bis ' +
+                                    items[i]['End Date'];
+                            }
+
+                            log.debug('Descrizione:', descrizione);
                             rec.setCurrentSublistValue({
                                 sublistId: 'item',
                                 fieldId: 'description',
                                 value: descrizione,
                             });
                         }
+
                         // rec.setCurrentSublistValue({
                         //     sublistId: 'item',
                         //     fieldId: 'cseg1',
