@@ -2,6 +2,7 @@
  * @NApiVersion 2.1
  * @NScriptType MapReduceScript
  */
+// 122150 fattura da testare
 define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', './../../MODULE/SS_MODULE_V4', './../../MODULE/MODULE_XML_PDF_CSV'],
     function (file, https, encode, runtime, search, record, ss_module, file_module) {
         function parseAttachment(xmlContent) {
