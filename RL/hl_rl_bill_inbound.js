@@ -142,13 +142,26 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
 
                 //Inserire controlli
 
-                let objRecord = record.create({
-                    type: 'vendorbill',
-                    isDynamic: true
-                });
+                let objRecord;
+                //Inserire controlli
+                if ("internalid" in requestBody) {
+                    responseError = manageError("internalid", requestBody, payload_log)
+                    objRecord = record.load({
+                        type: 'vendorbill',
+                        id: requestBody["internalid"],
+                        isDynamic: true
+                    });
+                }
+                else {
 
-                var campiLineaNonGestiti = []
-                var campiTestataNonGestiti = []
+                    objRecord = record.create({
+                        type: 'vendorbill',
+                        isDynamic: true
+                    });
+                }
+
+                var campiLineaNonGestiti = ["line"]
+                var campiTestataNonGestiti = ["internalid"]
                 var campiDate = ["trandate", "custbody_nexil_numb_vendorbillrefdate"]
                 //array contenete le linee inviate nel payload
                 // var lineeGestite = [];
@@ -167,6 +180,24 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
                             objRecord.selectNewLine({
                                 sublistId: key
                             });
+                            if ("line" in value[z]) {
+                                var lineApply = objRecord.findSublistLineWithValue({
+                                    sublistId: key,
+                                    fieldId: 'line',
+                                    value: value[z]["line"]
+                                });
+                                log.debug('lineApply', lineApply);
+
+                                objRecord.selectLine({
+                                    sublistId: key,
+                                    line: lineApply
+                                });
+                            }
+                            else {
+                                objRecord.selectNewLine({
+                                    sublistId: key
+                                });
+                            }
 
                             // lineeGestite.push(line)
 

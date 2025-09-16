@@ -132,13 +132,26 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
 
                 //Inserire controlli
 
-                let objRecord = record.create({
-                    type: 'journalentry',
-                    isDynamic: true
-                });
+                let objRecord;
+                //Inserire controlli
+                if ("internalid" in requestBody) {
+                    responseError = manageError("internalid", requestBody, payload_log)
+                    objRecord = record.load({
+                        type: 'journalentry',
+                        id: requestBody["internalid"],
+                        isDynamic: true
+                    });
+                }
+                else {
 
-                var campiLineaNonGestiti = []
-                var campiTestataNonGestiti = []
+                    objRecord = record.create({
+                        type: 'journalentry',
+                        isDynamic: true
+                    });
+                }
+
+                var campiLineaNonGestiti = ["line"]
+                var campiTestataNonGestiti = ["internalid"]
                 //array contenete le linee inviate nel payload
                 // var lineeGestite = [];
                 for (const [key, value] of Object.entries(requestBody)) {
@@ -152,10 +165,24 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
 
                             log.debug("value[z]", value[z])
 
-                            //var lineid = value[z].line
-                            objRecord.selectNewLine({
-                                sublistId: 'line'
-                            });
+                            if ("line" in value[z]) {
+                                var lineApply = objRecord.findSublistLineWithValue({
+                                    sublistId: 'line',
+                                    fieldId: 'line',
+                                    value: value[z]["line"]
+                                });
+                                log.debug('lineApply', lineApply);
+
+                                objRecord.selectLine({
+                                    sublistId: 'line',
+                                    line: lineApply
+                                });
+                            }
+                            else {
+                                objRecord.selectNewLine({
+                                    sublistId: 'line'
+                                });
+                            }
 
                             // lineeGestite.push(line)
 

@@ -24,6 +24,40 @@ define(['N/log', 'N/record', 'N/recordContext', 'N/search', "N/task", "N/runtime
 
         }
 
+        //rows: risultato di compressOutput, keys: chiavi da usare per raggruppare in lista tutti gli altri campi che differiscono
+        function groupByKeys(rows, keys) {
+            const result = [];
+            const map = {};
+
+            for (const row of rows) {
+                // creo chiave unica concatenando i campi chiave
+                const key = keys.map(k => row[k]).join("|");
+
+                if (!map[key]) {
+                    map[key] = { ...row }; // prima volta → copio tutto
+                    result.push(map[key]);
+                } else {
+                    const acc = map[key];
+                    for (const field in row) {
+                        if (keys.includes(field)) continue; // non toccare i campi chiave
+
+                        const oldVal = acc[field];
+                        const newVal = row[field];
+
+                        if (oldVal === undefined) {
+                            acc[field] = newVal;
+                        } else if (Array.isArray(oldVal)) {
+                            if (!oldVal.includes(newVal)) oldVal.push(newVal);
+                        } else if (oldVal !== newVal) {
+                            acc[field] = [oldVal, newVal].filter((v, i, a) => a.indexOf(v) === i); // dedup
+                        }
+                    }
+                }
+            }
+            return result;
+        }
+
+
         /**
          * Defines the function that is executed when a PUT request is sent to a RESTlet.
          * @param {string | Object} requestBody - The HTTP request body; request body are passed as a string when request
@@ -119,6 +153,9 @@ define(['N/log', 'N/record', 'N/recordContext', 'N/search', "N/task", "N/runtime
                 }
                 log.debug("result", result);
                 var resComp = SS_MODULE.compressOutput(result);
+                if (rectype == "customsearch_wth_integration_vendor") {
+                    resComp = groupByKeys(resComp, ["Internal ID", "Subsidiary"])
+                }
                 var objSS = {};
                 // log.debug("Titolo SavedSearch", itemSearchObj);
                 objSS[ssTitle] = resComp;

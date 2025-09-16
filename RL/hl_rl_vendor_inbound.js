@@ -145,11 +145,24 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
 
 
                 //Inserire controlli
-
-                let objRecord = record.create({
-                    type: 'vendor',
-                    isDynamic: true
-                });
+                let objRecord;
+                let update = false;
+                //Inserire controlli
+                if ("internalid" in requestBody) {
+                    responseError = manageError("internalid", requestBody, payload_log)
+                    objRecord = record.load({
+                        type: 'vendor',
+                        id: requestBody["internalid"],
+                        isDynamic: true
+                    });
+                    update = true;
+                }
+                else {
+                    objRecord = record.create({
+                        type: 'vendor',
+                        isDynamic: true
+                    });
+                }
 
                 var campiLineaNonGestiti = []
                 var campiTestataNonGestiti = []
@@ -172,9 +185,18 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
                             log.debug("value[z]", value[z])
 
                             //var lineid = value[z].line
-                            objRecord.selectNewLine({
-                                sublistId: key
-                            });
+                            if (update == true) {
+                                log.debug("update per line", 1)
+                                objRecord.selectLine({
+                                    sublistId: key,
+                                    line: 0
+                                });
+                            }
+                            else {
+                                objRecord.selectNewLine({
+                                    sublistId: key
+                                });
+                            }
 
                             // lineeGestite.push(line)
 
@@ -186,7 +208,7 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
                             for (const [k, v] of Object.entries(value[z])) {
 
                                 if ((typeof v) == "object" && (value != null)) {
-
+                                    //TODO: manage update
                                     const subrec = objRecord.getCurrentSublistSubrecord({
                                         sublistId: key,
                                         fieldId: k
@@ -195,7 +217,7 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
                                     for (const [kk, vv] of Object.entries(v)) {
                                         log.debug("kk", kk)
                                         log.debug("vv", vv)
-                                        subrec.setValue({ fieldId: kk, value: vv });
+                                        subrec.setValue({ fieldId: kk, value: vv, ignoreFieldChange: true });
                                     }
 
                                 } else {
