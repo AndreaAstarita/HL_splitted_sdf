@@ -3,8 +3,8 @@
  * @NScriptType MapReduceScript
  */
 // 122150 fattura da testare
-define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', './../../MODULE/SS_MODULE_V4', './../../MODULE/MODULE_XML_PDF_CSV'],
-    function (file, https, encode, runtime, search, record, ss_module, file_module) {
+define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', 'N/render', './../../MODULE/SS_MODULE_V4', './../../MODULE/MODULE_XML_PDF_CSV'],
+    function (file, https, encode, runtime, search, record, render, ss_module, file_module) {
         function parseAttachment(xmlContent) {
             const attachmentTag = '<Attachment>';
             const closeAttachmentTag = '</Attachment>';
@@ -14,6 +14,25 @@ define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', '.
 
             return xmlContent.substring(startIndex, endIndex).trim();
         }
+
+        function generatePdfFromRecord(recordType, recordId) {
+            try {
+                // Converte l'ID in numero se è una stringa
+                var numericRecordId = parseInt(recordId, 10);
+                
+                // Genera il PDF del record usando il modulo render
+                var pdfRenderer = render.transaction({
+                    entityId: numericRecordId,
+                    printMode: render.PrintMode.PDF
+                });
+
+                return pdfRenderer;
+            } catch (e) {
+                log.error('Error generating PDF from record', 'Record ID: ' + recordId + ', Error: ' + e.message);
+                throw e;
+            }
+        }
+
         // customsearch_hl_trasmissione_invoice
         const getInputData = () => {
             // Comincio lo script con le SS di riferimento
@@ -37,6 +56,19 @@ define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', '.
                 var invoiceId = res.find(oI => oI['label'] === "Invoice id").value[0].value;
                 var referenceId = res.find(oI => oI['label'] === "Reference ID").value;
                 var transName = res.find(oI => oI['label'] === "Transaction").value[0].text;
+                
+                // Controlla il campo Ristampa Online
+                var ristampaOnline = false;
+                try {
+                    var ristampaField = res.find(oI => oI['label'] === "Ristampa Online");
+                    if (ristampaField && ristampaField.value === true) {
+                        ristampaOnline = true;
+                    }
+                    log.debug('ristampaOnline', ristampaOnline);
+                } catch (e) {
+                    log.debug('Campo Ristampa Online non trovato nella search', e);
+                }
+
                 try{
                     var transType = res.find(oI => oI['label'] === "Tipologia transazione");
                     log.debug('transType', transType);
@@ -51,29 +83,51 @@ define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', '.
                     var recordType = "invoice";
                 }
                 log.debug('recordType', recordType);
-                
-                log.debug('idfile', idfile);
-                var xmlFile = file.load({
-                    id: idfile
-                });
-                var xmlContent = xmlFile.getContents();
-                log.debug('xmlContent', xmlContent);
-                // Parse the XML content to find the <Attachment> tag
-                var attachmentContent = parseAttachment(xmlContent);
-                log.debug('attachmentContent', attachmentContent);
-                // Decode base64 to get the binary content of the PDF
-                var binaryContent = encode.convert({
-                    string: attachmentContent,
-                    inputEncoding: encode.Encoding.BASE_64,
-                    outputEncoding: encode.Encoding.BASE_64 // Keep as base64 for binary file saving
-                });
+
+                var binaryContent;
+                var fileId;
+
+                if (ristampaOnline) {
+                    // Genera PDF direttamente dalla fattura NetSuite
+                    log.debug('Generazione PDF dalla fattura NetSuite', 'Invoice ID: ' + invoiceId);
+                    
+                    var pdfFile = generatePdfFromRecord(recordType, invoiceId);
+                    
+                    // Il contenuto del PDF è già in formato binario, convertiamo in base64
+                    binaryContent = encode.convert({
+                        string: pdfFile,
+                        inputEncoding: encode.Encoding.UTF_8,
+                        outputEncoding: encode.Encoding.BASE_64
+                    });
+
+                } else {
+                    // Comportamento originale: estrae PDF dall'XML
+                    log.debug('idfile', idfile);
+                    var xmlFile = file.load({
+                        id: idfile
+                    });
+                    var xmlContent = xmlFile.getContents();
+                    log.debug('xmlContent', xmlContent);
+                    // Parse the XML content to find the <Attachment> tag
+                    var attachmentContent = parseAttachment(xmlContent);
+                    log.debug('attachmentContent', attachmentContent);
+                    // Decode base64 to get the binary content of the PDF
+                    binaryContent = encode.convert({
+                        string: attachmentContent,
+                        inputEncoding: encode.Encoding.BASE_64,
+                        outputEncoding: encode.Encoding.BASE_64 // Keep as base64 for binary file saving
+                    });
+                }
+
                 log.debug('binaryContent', binaryContent);
+                
                 // crea una cartella con il nome FE-"data emissione fattura", se non esiste nel file cabinet
                 // file_module.findFolder(folderName, folderParentName)
                 // file_module.createFolder(nameFolder, folderParentId)
                 // Effettua già il controllo della directory in automatico e la crea se non esiste.
                 var subDirectory = file_module.generateFolderFromPath('/SuiteScripts/HL/Connessione_API/FATTURE_ELETTRONICHE/FE-' + dataInvoice.replaceAll('/', '-'));
                 log.debug('subDirectory', subDirectory);
+                
                 // Save the content as a PDF file in the file cabinet
                 var pdfFile = file.create({
                     name: invoiceId + '_' + dataInvoice.replaceAll('/', '_') + '.pdf', // Internal ID Invoice '_' data della fattura
@@ -83,7 +137,7 @@ define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', '.
                     folder: subDirectory
                 });
                 log.debug('pdfFile', pdfFile);
-                var fileId = pdfFile.save();
+                fileId = pdfFile.save();
                 log.debug('PDF Saved', `File ID: ${fileId}`);
 
                 // Load the saved file to update "Available Without Login" field
@@ -135,6 +189,7 @@ define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', '.
                         id: invoiceId,
                         values: {
                             'custbody_hl_pdf_invoice_created': true, // flag da mettere a true
+                            'custbody_hl_ristampa_pdf_online': false // nuovo campo da impostare a false
                         }
                     });
                 } else {
