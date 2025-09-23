@@ -417,13 +417,13 @@ define(['N/search', 'N/record', 'N/log'], function(search, record, log) {
             }
             
             // Filtro date (within range)
-            // if (startDate && endDate) {
-            //     filters.push(search.createFilter({
-            //         name: 'trandate',
-            //         operator: search.Operator.WITHIN,
-            //         values: [startDate, endDate]
-            //     }));
-            // }
+            if (startDate && endDate) {
+                filters.push(search.createFilter({
+                    name: 'trandate',
+                    operator: search.Operator.WITHIN,
+                    values: [startDate, endDate]
+                }));
+            }
             
             var customSearch = search.load({
                 id: 'customsearch_hd_ripartizione_ricavi'
