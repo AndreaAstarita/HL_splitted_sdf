@@ -145,11 +145,11 @@ define(['N/search', 'N/record', 'N/log'], function(search, record, log) {
             }
             
             // Calcola le percentuali rispetto ai totali
-            var perc1 = (amount1 / totalAmount1) * 100;
-            var perc2 = (amount2 / totalAmount2) * 100;
+            var perc1 = ((amount1 / totalAmount1) * 100) / 100;
+            var perc2 = ((amount2 / totalAmount2) * 100) / 100;
             
             // Calcola il risultato finale
-            var finalResult = (perc1 * perc2) / 100;
+            var finalResult = (perc1 * perc2);
             
             log.audit('Calculation Result', 
                 'Line ' + lineIndex + 
@@ -250,13 +250,13 @@ define(['N/search', 'N/record', 'N/log'], function(search, record, log) {
             var filters = [];
             
             // Filtro date (within range) se necessario
-            // if (startDate && endDate) {
-            //     filters.push(search.createFilter({
-            //         name: 'trandate',
-            //         operator: search.Operator.WITHIN,
-            //         values: [startDate, endDate]
-            //     }));
-            // }
+            if (startDate && endDate) {
+                filters.push(search.createFilter({
+                    name: 'trandate',
+                    operator: search.Operator.WITHIN,
+                    values: [startDate, endDate]
+                }));
+            }
             
             var customSearch = search.load({
                 id: 'customsearch_hd_ripartizione_ricavi'
