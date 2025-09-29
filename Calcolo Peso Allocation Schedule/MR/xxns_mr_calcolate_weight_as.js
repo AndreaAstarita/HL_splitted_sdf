@@ -302,7 +302,8 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
             if (allSubsidiaryFlag === true || allSubsidiaryFlag === 'T') {
                 additionalFilters.push(search.createFilter({
                     name: 'subsidiary',
-                    operator: search.Operator.ISNOTEMPTY
+                    operator: search.Operator.NONEOF,
+                    values: "@NONE@"
                 }));
             } else if (subsidiaryFilter) {
                 additionalFilters.push(search.createFilter({
@@ -313,7 +314,8 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
             } else {
                 additionalFilters.push(search.createFilter({
                     name: 'subsidiary',
-                    operator: search.Operator.ISEMPTY
+                    operator: search.Operator.ANYOF,
+                    values: "@NONE@"
                 }));
             }
 
@@ -321,7 +323,8 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
             if (allDepartmentFlag === true || allDepartmentFlag === 'T') {
                 additionalFilters.push(search.createFilter({
                     name: 'department',
-                    operator: search.Operator.ISNOTEMPTY
+                    operator: search.Operator.NONEOF,
+                    values: "@NONE@"
                 }));
             } else if (departmentFilter) {
                 additionalFilters.push(search.createFilter({
@@ -332,7 +335,8 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
             } else {
                 additionalFilters.push(search.createFilter({
                     name: 'department',
-                    operator: search.Operator.ISEMPTY
+                    operator: search.Operator.ANYOF,
+                    values: "@NONE@"
                 }));
             }
 
@@ -340,7 +344,8 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
             if (allClassFlag === true || allClassFlag === 'T') {
                 additionalFilters.push(search.createFilter({
                     name: 'class',
-                    operator: search.Operator.ISNOTEMPTY
+                    operator: search.Operator.NONEOF,
+                    values: "@NONE@"
                 }));
             } else if (classFilter) {
                 additionalFilters.push(search.createFilter({
@@ -511,7 +516,8 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 // Se flag "all" è true, cerca solo record con subsidiary popolata
                 additionalFilters.push(search.createFilter({
                     name: 'subsidiary',
-                    operator: search.Operator.ISNOTEMPTY
+                    operator: search.Operator.NONEOF,
+                    values: "@NONE@"
                 }));
             } else if (subsidiaryFilter) {
                 // Se c'è un valore specifico, filtra per quel valore
@@ -524,7 +530,8 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 // Se subsidiaryFilter è null/undefined e allSubsidiaryFlag è false, filtra per subsidiary IS EMPTY
                 additionalFilters.push(search.createFilter({
                     name: 'subsidiary',
-                    operator: search.Operator.ISEMPTY
+                    operator: search.Operator.ANYOF,
+                    values: "@NONE@"
                 }));
             }
             
@@ -533,7 +540,8 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 // Se flag "all" è true, cerca solo record con department popolata
                 additionalFilters.push(search.createFilter({
                     name: 'department',
-                    operator: search.Operator.ISNOTEMPTY
+                    operator: search.Operator.NONEOF,
+                    values: "@NONE@"
                 }));
             } else if (departmentFilter) {
                 // Se c'è un valore specifico, filtra per quel valore
@@ -546,7 +554,8 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 // Se departmentFilter è null/undefined e allDepartmentFlag è false, filtra per department IS EMPTY
                 additionalFilters.push(search.createFilter({
                     name: 'department',
-                    operator: search.Operator.ISEMPTY
+                    operator: search.Operator.ANYOF,
+                    values: "@NONE@"
                 }));
             }
             
@@ -554,7 +563,8 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
             if (allClassFlag === true || allClassFlag === 'T') {
                 additionalFilters.push(search.createFilter({
                     name: 'class',
-                    operator: search.Operator.ISNOTEMPTY
+                    operator: search.Operator.NONEOF,
+                    values: "@NONE@"
                 }));
             } else if (classFilter) {
                 additionalFilters.push(search.createFilter({
@@ -698,7 +708,8 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 // Se flag "all" è true, cerca solo record con subsidiary popolata
                 additionalFilters.push(search.createFilter({
                     name: 'subsidiary',
-                    operator: search.Operator.ISNOTEMPTY
+                    operator: search.Operator.NONEOF,
+                    values: "@NONE@"
                 }));
             } else if (subsidiaryFilter) {
                 // Se c'è un valore specifico, filtra per quel valore
@@ -711,7 +722,8 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 // Se subsidiaryFilter è null/undefined e allSubsidiaryFlag è false, filtra per subsidiary IS EMPTY
                 additionalFilters.push(search.createFilter({
                     name: 'subsidiary',
-                    operator: search.Operator.ISEMPTY
+                    operator: search.Operator.ANYOF,
+                    values: "@NONE@"
                 }));
             }
             
@@ -720,7 +732,8 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 // Se flag "all" è true, cerca solo record con department popolata
                 additionalFilters.push(search.createFilter({
                     name: 'department',
-                    operator: search.Operator.ISNOTEMPTY
+                    operator: search.Operator.NONEOF,
+                    values: "@NONE@"
                 }));
             } else if (departmentFilter) {
                 // Se c'è un valore specifico, filtra per quel valore
@@ -733,7 +746,8 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 // Se departmentFilter è null/undefined e allDepartmentFlag è false, filtra per department IS EMPTY
                 additionalFilters.push(search.createFilter({
                     name: 'department',
-                    operator: search.Operator.ISEMPTY
+                    operator: search.Operator.ANYOF,
+                    values: "@NONE@"
                 }));
             }
             
@@ -742,7 +756,8 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 // Se flag "all" è true, cerca solo record con class popolata
                 additionalFilters.push(search.createFilter({
                     name: 'class',
-                    operator: search.Operator.ISNOTEMPTY
+                    operator: search.Operator.NONEOF,
+                    values: "@NONE@"
                 }));
             } else if (classFilter) {
                 // Se c'è un valore specifico, filtra per quel valore
