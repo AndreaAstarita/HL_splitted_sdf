@@ -2,6 +2,7 @@
  * @NApiVersion 2.1
  * @NScriptType MapReduceScript
  * @NModuleScope SameAccount
+ * 
  */
 define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, log, runtime) {
     
@@ -28,7 +29,6 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
     
     function getInputData() {
         try {
-            // Ottieni il parametro dello script
             var script = runtime.getCurrentScript();
             var searchId = script.getParameter({
                 name: 'custscriptxxns_id_search_calc_weight'
@@ -41,7 +41,6 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
             
             log.debug('getInputData', 'Using search ID: ' + searchId);
             
-            // Carica la search specificata nel parametro
             var driverAllocationSearch = search.load({
                 id: searchId
             });
@@ -56,7 +55,6 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
     }
     
     function extractSearchValue(searchValue) {
-        // Estrae il valore corretto da un campo di search result
         if (!searchValue) {
             return null;
         }
@@ -71,7 +69,6 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
             var searchResult = JSON.parse(context.value);
             var recordId = searchResult.id;
             
-            // Estrai correttamente i valori dalle colonne della search usando la funzione helper
             var ruleRevMonthId = extractSearchValue(searchResult.values['custrecord_hl_rule_is_rev_month']);
             
             log.debug('Map Processing', 'Record ID: ' + recordId + ', Rule Rev Month ID: ' + ruleRevMonthId);
@@ -81,7 +78,6 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 return;
             }
             
-            // Carica i valori dal record principale usando la funzione helper
             var subsidiaryFilter = extractSearchValue(searchResult.values['custrecord_hd_subsidiary_filter_costs']);
             var departmentFilter = extractSearchValue(searchResult.values['custrecordhd_driver_department_filter']);
             var classFilter = extractSearchValue(searchResult.values['custrecord_hd_class_driver_filter']);
@@ -91,12 +87,16 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
             var allDepartmentFlag = extractSearchValue(searchResult.values['custrecord_hd_all_department_driver']);
             var allClassFlag = extractSearchValue(searchResult.values['custrecord_hd_class_all_driver']);
             
-            // Verifica se customsearch2834 ha risultati con i filtri principali
-            var hasCustomSearch2834Results = checkCustomSearch2834HasResults(subsidiaryFilter, departmentFilter, classFilter, startDate, endDate, allSubsidiaryFlag, allDepartmentFlag, allClassFlag);
+            // CHECK CRITICO: Verifica se customsearch2834 ha risultati con i filtri principali
+            // Se NON ha risultati → FERMA tutto e imposta tutti i pesi a 0
+            var hasCustomSearch2834Results = checkCustomSearch2834HasResults(
+                subsidiaryFilter, departmentFilter, classFilter, startDate, endDate, 
+                allSubsidiaryFlag, allDepartmentFlag, allClassFlag
+            );
             
             if (!hasCustomSearch2834Results) {
-                log.debug('No customsearch2834 Results', 'Record ID: ' + recordId + ' - Will set all weights to 0');
-                // Emette il record con un flag per indicare che tutti i pesi devono essere 0
+                log.audit('STOP - No customsearch2834 Results', 
+                    'Record ID: ' + recordId + ' - Setting ALL weights to 0 (no processing)');
                 context.write({
                     key: recordId,
                     value: {
@@ -108,15 +108,25 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 return;
             }
             
+            // Se customsearch2834 HA risultati → CONTINUA con il calcolo normale
+            // (anche se alcune linee specifiche potrebbero restituire 0)
+            log.debug('customsearch2834 Has Results', 'Record ID: ' + recordId + ' - Proceeding with calculations');
+            
             // Calcola i totali per entrambe le search
-            var totalAmount1 = getTotalFromCustomSearch2834(subsidiaryFilter, departmentFilter, classFilter, startDate, endDate, allSubsidiaryFlag, allDepartmentFlag, allClassFlag);
+            var totalAmount1 = getTotalFromCustomSearch2834(
+                subsidiaryFilter, departmentFilter, classFilter, startDate, endDate, 
+                allSubsidiaryFlag, allDepartmentFlag, allClassFlag
+            );
             var totalAmount2 = getTotalFromCustomSearchRipartizioneRicavi(startDate, endDate);
             
             // Applica precisione a 6 decimali ai totali
             totalAmount1 = toPrecision6(totalAmount1);
             totalAmount2 = toPrecision6(totalAmount2);
             
-            log.debug('Totals Calculated', 'Record ID: ' + recordId + ', Total Amount 1: ' + totalAmount1.toFixed(6) + ', Total Amount 2: ' + totalAmount2.toFixed(6));
+            log.debug('Totals Calculated', 
+                'Record ID: ' + recordId + 
+                ', Total Amount 1: ' + totalAmount1.toFixed(6) + 
+                ', Total Amount 2: ' + totalAmount2.toFixed(6));
             
             // Emette il record per la fase reduce
             context.write({
@@ -163,8 +173,8 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
         
         log.debug('Processing Sublist', 'Record ID: ' + recordId + ', Found ' + lineCount + ' lines in allocationdestination');
         
+        // CASO 1: customsearch2834 NON aveva risultati con i filtri principali → Imposta TUTTI i pesi a 0 e STOP
         if (recordData.setAllWeightsToZero) {
-            // Imposta tutti i pesi a 0
             for (var i = 0; i < lineCount; i++) {
                 allocationScheduleRecord.setSublistValue({
                     sublistId: 'allocationdestination',
@@ -174,42 +184,20 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 });
             }
             
-            // Salva il record
             allocationScheduleRecord.save();
-            log.audit('All Weights Set to Zero', 'Record ID: ' + recordId + ', Lines processed: ' + lineCount);
+            log.audit('All Weights Set to Zero - No Search Results', 
+                'Record ID: ' + recordId + ', Lines processed: ' + lineCount);
             return;
         }
         
+        // CASO 2: customsearch2834 HA risultati → Processa normalmente ogni linea
+        // Anche se i totali sono zero o se linee specifiche restituiscono zero, continuiamo il calcolo
         var totalAmount1 = toPrecision6(recordData.totalAmount1);
         var totalAmount2 = toPrecision6(recordData.totalAmount2);
-        
-        // Se uno dei due totali è zero, impostiamo tutti i pesi a 0
-        if (totalAmount1 === 0 || totalAmount2 === 0) {
-            log.audit('Zero Totals - Setting All Weights to Zero', 
-                'Record ID: ' + recordId + 
-                ', Total1: ' + totalAmount1.toFixed(6) + 
-                ', Total2: ' + totalAmount2.toFixed(6));
-            
-            // Imposta tutti i pesi a 0
-            for (var i = 0; i < lineCount; i++) {
-                allocationScheduleRecord.setSublistValue({
-                    sublistId: 'allocationdestination',
-                    fieldId: 'weight',
-                    line: i,
-                    value: 0
-                });
-            }
-            
-            // Salva il record
-            allocationScheduleRecord.save();
-            log.audit('All Weights Set to Zero Due to Zero Totals', 'Record ID: ' + recordId + ', Lines processed: ' + lineCount);
-            return;
-        }
         
         var finalResults = [];
         var totalWeights = 0;
         
-        // Calcola tutti i risultati finali
         for (var i = 0; i < lineCount; i++) {
             var result = processAllocationDestinationLine(
                 allocationScheduleRecord, 
@@ -256,7 +244,12 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
         var finalSum = adjustedWeights.reduce(function(sum, weight) { 
             return addPrecision6(sum, weight); 
         }, 0);
-        log.audit('Processing Complete', 'Record ID: ' + recordId + ', Lines processed: ' + lineCount + ', Final sum: ' + finalSum.toFixed(6));
+        log.audit('Processing Complete', 
+            'Record ID: ' + recordId + 
+            ', Lines processed: ' + lineCount + 
+            ', Final sum: ' + finalSum.toFixed(6) +
+            ', Total Amount 1: ' + totalAmount1.toFixed(6) +
+            ', Total Amount 2: ' + totalAmount2.toFixed(6));
         
     } catch (e) {
         log.error('Error in reduce', 'Key: ' + context.key + ', Error: ' + e.toString());
@@ -288,13 +281,19 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
         }
     }
     
+    /**
+     * CHECK CRITICO: Verifica se customsearch2834 restituisce almeno un risultato
+     * con i filtri principali (senza filtro account)
+     * 
+     * Se restituisce 0 risultati → Lo script si ferma e imposta tutti i pesi a 0
+     * Se restituisce risultati → Lo script continua (anche se linee specifiche potrebbero essere 0)
+     */
     function checkCustomSearch2834HasResults(subsidiaryFilter, departmentFilter, classFilter, startDate, endDate, allSubsidiaryFlag, allDepartmentFlag, allClassFlag) {
         try {
             var customSearch = search.load({
                 id: 'customsearch2834'
             });
             
-            // Ottieni i filtri esistenti dalla search
             var existingFilters = customSearch.filters || [];
             var additionalFilters = [];
 
@@ -370,17 +369,19 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 }));
             }
 
-            // Combina i filtri esistenti con quelli aggiuntivi
             customSearch.filters = existingFilters.concat(additionalFilters);
             
-            log.debug("checkCustomSearch2834HasResults - customSearch.filters", customSearch.filters);
+            log.debug("checkCustomSearch2834HasResults - Filters", JSON.stringify(additionalFilters));
 
             var searchResults = customSearch.run().getRange({
                 start: 0,
                 end: 1
             });
 
-            return searchResults.length > 0;
+            var hasResults = searchResults.length > 0;
+            log.audit('customsearch2834 Check', 'Has results: ' + hasResults);
+            
+            return hasResults;
 
         } catch (e) {
             log.error('Error in checkCustomSearch2834HasResults', e.toString());
@@ -399,7 +400,6 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
         }, 0);
         
         if (currentSum === 0) {
-            // Se tutti i pesi sono 0, ritorna array di zeri
             return weights.map(function() { return 0; });
         }
         
@@ -461,7 +461,7 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
             var amount1 = executeCustomSearch2834(account, subsidiaryFilter, departmentFilter, classFilter, startDate, endDate, allSubsidiaryFlag, allDepartmentFlag, allClassFlag);
             
             if (amount1 === null) {
-                log.debug('No Results', 'customsearch2834 returned no results for line ' + lineIndex + ' - setting amount1 to 0');
+                log.debug('No Results for Line', 'customsearch2834 returned no results for line ' + lineIndex + ' - setting amount1 to 0, CONTINUING with other lines');
                 amount1 = 0;
             }
             
@@ -472,7 +472,7 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
             var amount2 = executeCustomSearchRipartizioneRicavi(subsidiary, classValue, startDate, endDate);
             
             if (amount2 === null) {
-                log.debug('No Results', 'customsearch_hd_ripartizione_ricavi returned no results for line ' + lineIndex + ' - setting amount2 to 0');
+                log.debug('No Results for Line', 'customsearch_hd_ripartizione_ricavi returned no results for line ' + lineIndex + ' - setting amount2 to 0, CONTINUING with other lines');
                 amount2 = 0;
             }
             
@@ -507,27 +507,23 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 id: 'customsearch2834'
             });
             
-            // Ottieni i filtri esistenti dalla search
             var existingFilters = customSearch.filters || [];
             var additionalFilters = [];
             
-            // Filtro subsidiary - gestisce tre casi: all, null, o valore specifico
+            // Filtro subsidiary
             if (allSubsidiaryFlag === true || allSubsidiaryFlag === 'T') {
-                // Se flag "all" è true, cerca solo record con subsidiary popolata
                 additionalFilters.push(search.createFilter({
                     name: 'subsidiary',
                     operator: search.Operator.NONEOF,
                     values: "@NONE@"
                 }));
             } else if (subsidiaryFilter) {
-                // Se c'è un valore specifico, filtra per quel valore
                 additionalFilters.push(search.createFilter({
                     name: 'subsidiary',
                     operator: search.Operator.ANYOF,
                     values: [subsidiaryFilter]
                 }));
             } else {
-                // Se subsidiaryFilter è null/undefined e allSubsidiaryFlag è false, filtra per subsidiary IS EMPTY
                 additionalFilters.push(search.createFilter({
                     name: 'subsidiary',
                     operator: search.Operator.ANYOF,
@@ -535,23 +531,20 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 }));
             }
             
-            // Filtro department - gestisce tre casi: all, null, o valore specifico
+            // Filtro department
             if (allDepartmentFlag === true || allDepartmentFlag === 'T') {
-                // Se flag "all" è true, cerca solo record con department popolata
                 additionalFilters.push(search.createFilter({
                     name: 'department',
                     operator: search.Operator.NONEOF,
                     values: "@NONE@"
                 }));
             } else if (departmentFilter) {
-                // Se c'è un valore specifico, filtra per quel valore
                 additionalFilters.push(search.createFilter({
                     name: 'department',
                     operator: search.Operator.ANYOF,
                     values: [departmentFilter]
                 }));
             } else {
-                // Se departmentFilter è null/undefined e allDepartmentFlag è false, filtra per department IS EMPTY
                 additionalFilters.push(search.createFilter({
                     name: 'department',
                     operator: search.Operator.ANYOF,
@@ -559,7 +552,7 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 }));
             }
             
-            // Filtro class - gestisce tre casi: all, null, o valore specifico
+            // Filtro class
             if (allClassFlag === true || allClassFlag === 'T') {
                 additionalFilters.push(search.createFilter({
                     name: 'class',
@@ -573,7 +566,6 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                     values: [classFilter]
                 }));
             } else {
-                // Se classFilter è null/undefined e allClassFlag è false, filtra per class IS EMPTY
                 additionalFilters.push(search.createFilter({
                     name: 'class',
                     operator: search.Operator.ANYOF,
@@ -581,7 +573,7 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 }));
             }
             
-            // Filtro date (within range)
+            // Filtro date
             if (startDate && endDate) {
                 additionalFilters.push(search.createFilter({
                     name: 'trandate',
@@ -590,20 +582,17 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 }));
             }
             
-            // Combina i filtri esistenti con quelli aggiuntivi
             customSearch.filters = existingFilters.concat(additionalFilters);
             
             var total = 0;
             var searchResults = customSearch.run();
             
             searchResults.each(function(result) {
-                // Cerca la colonna con amount o simile
                 var columns = customSearch.columns;
                 for (var i = 0; i < columns.length; i++) {
                     var columnName = columns[i].name || '';
                     var columnLabel = columns[i].label || '';
                     
-                    // Cerca colonne che potrebbero contenere l'amount
                     if (columnName.toLowerCase().indexOf('amount') !== -1 || 
                         columnLabel.toLowerCase().indexOf('amount') !== -1 ||
                         columnName.toLowerCase().indexOf('formulacurrency') !== -1) {
@@ -630,11 +619,9 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 id: 'customsearch_hd_ripartizione_ricavi'
             });
             
-            // Ottieni i filtri esistenti dalla search
             var existingFilters = customSearch.filters || [];
             var additionalFilters = [];
             
-            // Filtro date (within range) se necessario
             if (startDate && endDate) {
                 additionalFilters.push(search.createFilter({
                     name: 'trandate',
@@ -643,7 +630,6 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 }));
             }
             
-            // Combina i filtri esistenti con quelli aggiuntivi
             if (additionalFilters.length > 0) {
                 customSearch.filters = existingFilters.concat(additionalFilters);
             }
@@ -652,13 +638,11 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
             var searchResults = customSearch.run();
             
             searchResults.each(function(result) {
-                // Cerca la colonna con amount o simile
                 var columns = customSearch.columns;
                 for (var i = 0; i < columns.length; i++) {
                     var columnName = columns[i].name || '';
                     var columnLabel = columns[i].label || '';
                     
-                    // Cerca colonne che potrebbero contenere l'amount
                     if (columnName.toLowerCase().indexOf('amount') !== -1 || 
                         columnLabel.toLowerCase().indexOf('amount') !== -1 ||
                         columnName.toLowerCase().indexOf('formulacurrency') !== -1) {
@@ -689,9 +673,9 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
             var existingFilters = customSearch.filters || [];
             var additionalFilters = [];
             
-            log.debug("subsidiaryFilter", subsidiaryFilter);
-            log.debug("departmentFilter", departmentFilter);
-            log.debug("classFilter", classFilter);
+            // log.debug("subsidiaryFilter", subsidiaryFilter);
+            // log.debug("departmentFilter", departmentFilter);
+            // log.debug("classFilter", classFilter);
             
             // Filtro account
             if (account) {
@@ -702,7 +686,7 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
                 }));
             }
             
-            log.debug("allSubsidiaryFlag", allSubsidiaryFlag);
+            // log.debug("allSubsidiaryFlag", allSubsidiaryFlag);
             // Filtro subsidiary - gestisce tre casi: all, null, o valore specifico
             if (allSubsidiaryFlag === true || allSubsidiaryFlag === 'T') {
                 // Se flag "all" è true, cerca solo record con subsidiary popolata
@@ -786,7 +770,7 @@ define(['N/search', 'N/record', 'N/log', 'N/runtime'], function(search, record, 
             
             // Combina i filtri esistenti con quelli aggiuntivi
             customSearch.filters = existingFilters.concat(additionalFilters);
-            log.debug("additionalFilters", additionalFilters);
+            // log.debug("additionalFilters", additionalFilters);
 
             var searchResults = customSearch.run().getRange({
                 start: 0,
