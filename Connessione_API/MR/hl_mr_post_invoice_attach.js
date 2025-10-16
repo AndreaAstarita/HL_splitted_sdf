@@ -330,7 +330,7 @@ define(['N/file', 'N/https', 'N/encode', 'N/runtime', 'N/search', 'N/record', 'N
         const makeApiCall = (invoiceData) => {
             // IN PRODUZIONE: https://gateway-api.smartpricing.it/v1/netsuite/invoice_pdf
             // IN SANDBOX: https://gateway-api-stage-v2.smartpricing.it/v1/netsuite/invoice_pdf
-            const API_URL = 'https://gateway-api-stage-v2.smartpricing.it/v1/netsuite/invoice_pdf';
+            const API_URL = 'https://gateway-api.smartpricing.it/v1/netsuite/invoice_pdf';
 
             // TODO: Store credentials securely and retrieve them
             const credentials = 'bmV0c3VpdGU6MDE5M2JiY2ItMTQzOC03MjIwLWI0NWMtYzVkNWI1MGQwYTJh';
