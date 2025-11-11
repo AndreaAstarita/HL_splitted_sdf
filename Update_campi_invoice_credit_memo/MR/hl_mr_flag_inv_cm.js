@@ -115,6 +115,11 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                             'Start Date': resTot[i].find(oI => oI['label'] === 'Start Date').value,
                             'End Date': resTot[i].find(oI => oI['label'] === 'End Date').value,
                             'Item Class': resTot[i].find(oI => oI['label'] === 'Item Class').value,
+                            'Desc Structure': resTot[i].find(oI => oI['label'] === 'Desc Structure').value,
+                            'Desc Room': resTot[i].find(oI => oI['label'] === 'Desc Room').value,
+                            'Desc Detail ITA': resTot[i].find(oI => oI['label'] === 'Desc Detail ITA').value,
+                            'Desc Detail DE': resTot[i].find(oI => oI['label'] === 'Desc Detail DE').value,
+                            'Desc Detail ENG': resTot[i].find(oI => oI['label'] === 'Desc Detail ENG').value,
                         }
                     );
                     resTotGroup.push([
@@ -152,7 +157,12 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                             'DE - Item Desc': resTot[i].find(oI => oI['label'] === 'DE - Item Desc').value,
                             'Start Date': resTot[i].find(oI => oI['label'] === 'Start Date').value,
                             'End Date': resTot[i].find(oI => oI['label'] === 'End Date').value,
-                            'Item Class': resTot[i].find(oI => oI['label'] === 'Item Class').value
+                            'Item Class': resTot[i].find(oI => oI['label'] === 'Item Class').value,
+                            'Desc Structure': resTot[i].find(oI => oI['label'] === 'Desc Structure').value,
+                            'Desc Room': resTot[i].find(oI => oI['label'] === 'Desc Room').value,
+                            'Desc Detail ITA': resTot[i].find(oI => oI['label'] === 'Desc Detail ITA').value,
+                            'Desc Detail DE': resTot[i].find(oI => oI['label'] === 'Desc Detail DE').value,
+                            'Desc Detail ENG': resTot[i].find(oI => oI['label'] === 'Desc Detail ENG').value
                         }
                     );
                     log.debug('lineArr', lineArr);
@@ -173,6 +183,11 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                             'Start Date': resTot[i].find(oI => oI['label'] === 'Start Date').value,
                             'End Date': resTot[i].find(oI => oI['label'] === 'End Date').value,
                             'Item Class': resTot[i].find(oI => oI['label'] === 'Item Class').value,
+                            'Desc Structure': resTot[i].find(oI => oI['label'] === 'Desc Structure').value,
+                            'Desc Room': resTot[i].find(oI => oI['label'] === 'Desc Room').value,
+                            'Desc Detail ITA': resTot[i].find(oI => oI['label'] === 'Desc Detail ITA').value,
+                            'Desc Detail DE': resTot[i].find(oI => oI['label'] === 'Desc Detail DE').value,
+                            'Desc Detail ENG': resTot[i].find(oI => oI['label'] === 'Desc Detail ENG').value,
                         }
                     );
                     log.debug('lineArr', lineArr);
@@ -260,6 +275,11 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                             'Start Date': resTot[i].find(oI => oI['label'] === 'Start Date').value,
                             'End Date': resTot[i].find(oI => oI['label'] === 'End Date').value,
                             'Item Class': resTot[i].find(oI => oI['label'] === 'Item Class').value,
+                            'Desc Structure': resTot[i].find(oI => oI['label'] === 'Desc Structure').value,
+                            'Desc Room': resTot[i].find(oI => oI['label'] === 'Desc Room').value,
+                            'Desc Detail ITA': resTot[i].find(oI => oI['label'] === 'Desc Detail ITA').value,
+                            'Desc Detail DE': resTot[i].find(oI => oI['label'] === 'Desc Detail DE').value,
+                            'Desc Detail ENG': resTot[i].find(oI => oI['label'] === 'Desc Detail ENG').value,
                         }
                     );
                     // Nel caso sia l'ultimo record allora devo scriverlo, dopo aver scritto il precedente
@@ -460,6 +480,41 @@ define(['N/log', 'N/search', 'N/record', 'N/runtime', './../../MODULE/SS_MODULE_
                                 value: descrizione,
                             });
                         }
+
+
+
+                        // Creazione del campo [HL] - Desc detail Inv Print, con la concatenazione di struttura e numero di stanza.
+                        // Simile alla descrizione precedente
+                        // LA condizione è la stessa della descrizione??
+                        if (items[i]['Stampa Desc'] &&
+                            items[i]['Stampa Desc'] === 'T') {
+                            // if (['Connect', 'Pricing', 'PMS'].includes(res.find(oI => oI['label'] === 'Item Class').value[0].text)) {
+                            log.debug('Descrizione trovata');
+                            if (res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'en_US') {
+                                var campoDescrizione = "EN - Item Desc";
+                                var descDetailPrint = 'Ref: '+items[i]['Desc Structure']+
+                                                    ' - Hotel X - Number of units: '+
+                                                    items[i]['Desc Room'];
+                            } else if (res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'it_IT') {
+                                var campoDescrizione = "IT - Item Desc";
+                                var descDetailPrint = 'Ref: '+items[i]['Desc Structure']+
+                                                    ' - Hotel X - Numero unità: '+
+                                                    items[i]['Desc Room'];
+                            } else if (res.find(oI => oI['label'] === 'Customer Language').value[0].value === 'de_DE') {
+                                var campoDescrizione = "DE - Item Desc";
+                                var descDetailPrint = 'Ref: '+items[i]['Desc Structure']+
+                                                    ' - Hotel X - Anzahl der Einheiten: '+
+                                                    items[i]['Desc Room'];
+                            }
+
+                            log.debug('descDetailPrint:', descDetailPrint);
+                            rec.setCurrentSublistValue({
+                                sublistId: 'item',
+                                fieldId: 'custcol_hl_desc_inv_print',
+                                value: descDetailPrint,
+                            });
+                        }
+                        // Fine creazione campo [HL] - Desc detail Inv Print
 
                         // rec.setCurrentSublistValue({
                         //     sublistId: 'item',
