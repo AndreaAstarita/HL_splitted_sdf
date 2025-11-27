@@ -109,6 +109,29 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
             return JSON.stringify(responseError)
         }
 
+        function findInternalIdByExternalId(recordType, externalId) {
+            try {
+                const s = search.create({
+                    type: recordType,
+                    filters: [
+                        ['externalid', 'is', externalId]
+                    ],
+                    // non servono colonne: result.id è l'internalId
+                    columns: []
+                });
+
+                const results = s.run().getRange({ start: 0, end: 1 });
+                if (results && results.length > 0) {
+                    // result.id è l’internalId del record
+                    return Number(results[0].id);
+                }
+                return null;
+            } catch (e) {
+                log.error({ title: 'findInternalIdByExternalId error', details: e });
+                return null;
+            }
+        }
+
 
         const post = (requestBody) => {
 
@@ -116,17 +139,6 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
             var custrecord_esterni = {}
             var custrecord_esterni_list = ["customrecordxxxns_vendor_taxcode", "customrecord_nexil_numbflow"]
 
-
-            // var s = search.load({
-            //     id: "customsearchwth_integration_vendor_put",
-            // });
-
-
-            // s.run().each(function (res) {
-            //     log.debug("res", res)
-            // });
-
-            //accettare anche l'update
 
             var response = []
 
@@ -139,20 +151,21 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
 
             var externalId = requestBody["externalid"]
             payload_log["custrecord_xxns_externalid_vendor"] = externalId;
-            //custrecord_xxns_internalid_vendor
+
+            const intId = findInternalIdByExternalId("vendor", externalId)
+
 
             try {
 
 
-                //Inserire controlli
+
                 let objRecord;
                 let update = false;
-                //Inserire controlli
-                if ("internalid" in requestBody) {
-                    responseError = manageError("internalid", requestBody, payload_log)
+
+                if (intId != null) {
                     objRecord = record.load({
                         type: 'vendor',
-                        id: requestBody["internalid"],
+                        id: intId,
                         isDynamic: true
                     });
                     update = true;
@@ -166,8 +179,7 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
 
                 var campiLineaNonGestiti = []
                 var campiTestataNonGestiti = []
-                //array contenete le linee inviate nel payload
-                // var lineeGestite = [];
+
                 for (const [key, value] of Object.entries(requestBody)) {
 
                     if (campiTestataNonGestiti.includes(key)) {
@@ -184,9 +196,7 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
 
                             log.debug("value[z]", value[z])
 
-                            //var lineid = value[z].line
                             if (update == true) {
-                                log.debug("update per line", 1)
                                 objRecord.selectLine({
                                     sublistId: key,
                                     line: 0
@@ -198,12 +208,6 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
                                 });
                             }
 
-                            // lineeGestite.push(line)
-
-                            //log.debug("test", "line")
-
-                            //log.debug("value[z]", value[z])
-                            //log.debug("key", key);
 
                             for (const [k, v] of Object.entries(value[z])) {
 
@@ -215,15 +219,11 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
                                     });
                                     log.debug("subrec", subrec)
                                     for (const [kk, vv] of Object.entries(v)) {
-                                        log.debug("kk", kk)
-                                        log.debug("vv", vv)
                                         subrec.setValue({ fieldId: kk, value: vv, ignoreFieldChange: true });
                                     }
 
                                 } else {
 
-                                    // log.debug("k", k)
-                                    // log.debug("v", v)
                                     if (campiLineaNonGestiti.includes(k)) {
                                         continue
                                     }
@@ -244,49 +244,18 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
                         }
                     }
 
-                    // }
-                    // else if (key == "trandate") {
-                    //     var parts = value.split('/');
-                    //     var newDate = new Date(parts[2], parts[1] - 1, parts[0]);
-
-                    //     objRecord.setValue({
-                    //         fieldId: key,
-                    //         value: newDate
-                    //     });
-                    // }
-
 
                     var chiave = key;
                     var valore = value;
-                    // if (key == "xxns_ship_status_wms") {
-                    //     chiave = "shipstatus"
-                    // }
-                    //log.debug("key", key);
+
                     objRecord.setValue({
                         fieldId: chiave,
                         value: valore
                     });
                     log.debug("settato campo di testata: " + chiave, valore)
 
-                    //log.debug("value", value);
                 }
                 log.debug("objRecord", objRecord)
-
-                // Debug: Stampa tutte le linee prima di salvare
-                // log.debug("Verifica linee del vendor  prima del salvataggio:");
-                // for (var i = 0; i < objRecord.getLineCount({ sublistId: 'line' }); i++) {
-                //     var lineData = {};
-
-                //     // Estrai i valori per ogni campo della linea
-                //     lineData['account'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'account', line: i });
-                //     lineData['creditamount'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'creditamount', line: i });
-                //     lineData['debitamount'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'debitamount', line: i });
-                //     lineData['entity'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'entity', line: i });
-                //     lineData['department'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'department', line: i });
-                //     lineData['memo'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'memo', line: i });
-
-                //     log.debug("Dati linea " + i + ": ", lineData);
-                // }
 
                 var id = objRecord.save({
                     ignoreMandatoryFields: true
@@ -294,33 +263,35 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
                 log.debug("id vendor: ", id);
 
                 //set custom record esterni
-                for (const [key, value] of Object.entries(custrecord_esterni)) {
-                    const rec = record.create({
-                        type: key, // <-- tipo del record personalizzato
-                        isDynamic: true,
-                    });
-                    log.debug("rec", rec)
-                    var chiave = "custrecord_nexil_numbflow_vend"
-                    if (key == "customrecordxxxns_vendor_taxcode") {
-                        chiave = "custrecordxxxns_vendorname"
-                    }
-                    rec.setValue({
-                        fieldId: chiave,
-                        value: id
-                    });
-                    for (var z = 0; z < value.length; z++) {
-                        for (const [k, v] of Object.entries(value[z])) {
-                            rec.setValue({
-                                fieldId: k,
-                                value: v,
-                                ignoreFieldChange: true
-                            });
+                if (update == false) {
+                    for (const [key, value] of Object.entries(custrecord_esterni)) {
+                        const rec = record.create({
+                            type: key, // <-- tipo del record personalizzato
+                            isDynamic: true,
+                        });
+                        log.debug("rec", rec)
+                        var chiave = "custrecord_nexil_numbflow_vend"
+                        if (key == "customrecordxxxns_vendor_taxcode") {
+                            chiave = "custrecordxxxns_vendorname"
                         }
+                        rec.setValue({
+                            fieldId: chiave,
+                            value: id
+                        });
+                        for (var z = 0; z < value.length; z++) {
+                            for (const [k, v] of Object.entries(value[z])) {
+                                rec.setValue({
+                                    fieldId: k,
+                                    value: v,
+                                    ignoreFieldChange: true
+                                });
+                            }
+                        }
+                        log.debug("campi settati provo a salvare")
+                        var id_rec_esterno = rec.save({
+                        });
+                        log.debug("salvato rec esterno per " + key, id_rec_esterno)
                     }
-                    log.debug("campi settati provo a salvare")
-                    var id_rec_esterno = rec.save({
-                    });
-                    log.debug("salvato rec esterno per " + key, id_rec_esterno)
                 }
 
                 payload_log["custrecord_xxns_internalid_vendor"] = id

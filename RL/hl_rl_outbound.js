@@ -151,14 +151,22 @@ define(['N/log', 'N/record', 'N/recordContext', 'N/search', "N/task", "N/runtime
                 } else {
                     var result = SS_MODULE.ssResults(rectype, [])
                 }
-                log.debug("result", result);
+                //log.debug("result", result);
                 var resComp = SS_MODULE.compressOutput(result);
+                var objSS = {};
                 if (rectype == "customsearch_wth_integration_vendor") {
                     resComp = groupByKeys(resComp, ["Internal ID", "Subsidiary"])
                 }
-                var objSS = {};
+
+
                 // log.debug("Titolo SavedSearch", itemSearchObj);
                 objSS[ssTitle] = resComp;
+
+                if (rectype == "customsearch_wth_integration_vendor" || rectype == "customsearch_wth_integration_bills") {
+                    if (("perPage" in requestBody) && ("page" in requestBody)) {
+                        objSS = SS_MODULE.paginateResponse(objSS, { page: requestBody.page, perPage: requestBody.perPage })
+                    }
+                }
                 return objSS;
 
             } catch (e) {

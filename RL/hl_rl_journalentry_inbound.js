@@ -2,13 +2,13 @@
  * @NApiVersion 2.1
  * @NScriptType Restlet
  */
-define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
+define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error', 'N/file'],
     /**
  * @param{https} https
  * @param{log} log
  * @param{search} search
  */
-    (https, log, search, record, ERR) => {
+    (https, log, search, record, ERR, file) => {
         /**
          * Defines the function that is executed when a GET request is sent to a RESTlet.
          * @param {Object} requestParams - Parameters from HTTP request URL; parameters passed as an Object (for all supported
@@ -109,6 +109,44 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
             return JSON.stringify(responseError)
         }
 
+        function findInternalIdByExternalId(recordType, externalId) {
+            try {
+                const s = search.create({
+                    type: recordType,
+                    filters: [
+                        ['externalid', 'is', externalId]
+                    ],
+                    // non servono colonne: result.id è l'internalId
+                    columns: []
+                });
+
+                const results = s.run().getRange({ start: 0, end: 1 });
+                if (results && results.length > 0) {
+                    // result.id è l’internalId del record
+                    return Number(results[0].id);
+                }
+                return null;
+            } catch (e) {
+                log.error({ title: 'findInternalIdByExternalId error', details: e });
+                return null;
+            }
+        }
+
+        // helper: zero-pad
+        const pad = n => (n < 10 ? '0' + n : '' + n);
+
+        // helper: timestamp DDMMYYHHMISS
+        function buildTimestamp() {
+            const d = new Date();
+            const dd = pad(d.getDate());
+            const mm = pad(d.getMonth() + 1);
+            const yy = pad(d.getFullYear() % 100);
+            const HH = pad(d.getHours());
+            const MI = pad(d.getMinutes());
+            const SS = pad(d.getSeconds());
+            return `${dd}${mm}${yy}${HH}${MI}${SS}`;
+        }
+
 
         const post = (requestBody) => {
 
@@ -125,7 +163,8 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
 
             var externalId = requestBody["externalid"]
             payload_log["custrecord_xxns_externalid_journal"] = externalId;
-            //custrecord_xxns_internalid_journal
+
+            const intId = findInternalIdByExternalId("journalentry", externalId)
 
             try {
 
@@ -133,14 +172,16 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
                 //Inserire controlli
 
                 let objRecord;
+                let update = false;
                 //Inserire controlli
-                if ("internalid" in requestBody) {
-                    responseError = manageError("internalid", requestBody, payload_log)
+                if (intId != null) {
+
                     objRecord = record.load({
                         type: 'journalentry',
-                        id: requestBody["internalid"],
+                        id: intId,
                         isDynamic: true
                     });
+                    update = true;
                 }
                 else {
 
@@ -152,8 +193,7 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
 
                 var campiLineaNonGestiti = ["line"]
                 var campiTestataNonGestiti = ["internalid"]
-                //array contenete le linee inviate nel payload
-                // var lineeGestite = [];
+
                 for (const [key, value] of Object.entries(requestBody)) {
 
                     if (campiTestataNonGestiti.includes(key)) {
@@ -161,16 +201,44 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
                     }
 
                     if ((typeof value) == "object" && (value != null)) {
+
+
+
+                        if (update == true) {
+                            var updateLineMap = {}
+                            const lineCount = Number(objRecord.getLineCount({ sublistId: "line" })) || 0;
+                            for (let i = 0; i < lineCount; i++) {
+                                const creditVal = Number(objRecord.getSublistValue({
+                                    sublistId: "line", fieldId: 'credit', line: i
+                                })) || 0;
+
+                                const debitVal = Number(objRecord.getSublistValue({
+                                    sublistId: "line", fieldId: 'debit', line: i
+                                })) || 0;
+
+                                const kind = creditVal > 0 ? 'credit' : (debitVal > 0 ? 'debit' : null);
+                                updateLineMap[kind] = i
+                            }
+                        }
+
+                        log.audit("updateLineMap", updateLineMap)
                         for (var z = 0; z < value.length; z++) {
 
                             log.debug("value[z]", value[z])
 
-                            if ("line" in value[z]) {
-                                var lineApply = objRecord.findSublistLineWithValue({
-                                    sublistId: 'line',
-                                    fieldId: 'line',
-                                    value: value[z]["line"]
-                                });
+                            if (update == true) {
+                                var lineApply = null
+                                if ("credit" in value[z]) {
+                                    lineApply = updateLineMap["credit"]
+                                }
+                                if ("debit" in value[z]) {
+                                    lineApply = updateLineMap["debit"]
+                                }
+
+                                if (lineApply == null) {
+                                    continue;
+                                }
+
                                 log.debug('lineApply', lineApply);
 
                                 objRecord.selectLine({
@@ -184,16 +252,9 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
                                 });
                             }
 
-                            // lineeGestite.push(line)
-
-                            //log.debug("line", line)
-
-                            //log.debug("value[z]", value[z])
-                            //log.debug("key", key);
 
                             for (const [k, v] of Object.entries(value[z])) {
-                                // log.debug("k", k)
-                                // log.debug("v", v)
+
                                 if (campiLineaNonGestiti.includes(k)) {
                                     continue
                                 }
@@ -226,35 +287,17 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
 
                         var chiave = key;
                         var valore = value;
-                        // if (key == "xxns_ship_status_wms") {
-                        //     chiave = "shipstatus"
-                        // }
-                        //log.debug("key", key);
+
                         objRecord.setValue({
                             fieldId: chiave,
                             value: valore
                         });
                         log.debug("settato campo di testata: " + chiave, valore)
                     }
-                    //log.debug("value", value);
+
                 }
                 log.debug("objRecord", objRecord)
 
-                // Debug: Stampa tutte le linee prima di salvare
-                // log.debug("Verifica linee del journal entry prima del salvataggio:");
-                // for (var i = 0; i < objRecord.getLineCount({ sublistId: 'line' }); i++) {
-                //     var lineData = {};
-
-                //     // Estrai i valori per ogni campo della linea
-                //     lineData['account'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'account', line: i });
-                //     lineData['creditamount'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'creditamount', line: i });
-                //     lineData['debitamount'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'debitamount', line: i });
-                //     lineData['entity'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'entity', line: i });
-                //     lineData['department'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'department', line: i });
-                //     lineData['memo'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'memo', line: i });
-
-                //     log.debug("Dati linea " + i + ": ", lineData);
-                // }
 
                 var id = objRecord.save({
                     ignoreMandatoryFields: true

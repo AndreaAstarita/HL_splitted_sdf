@@ -48,6 +48,51 @@ define(["N/search"], function (search) {
     return outputCompressed;
   }
 
+
+  /**
+ * Applica paginazione ad un oggetto che ha una singola chiave con un array di valori.
+ * Ritorna un nuovo oggetto: { [key]: [...slice...], page, perPage, total, totalPages }
+ * 
+ * @param {Object} dataObj - Esempio: { customsearch_wth_integration_vendor: [ {...}, {...} ] } //compressOutput
+ * @param {{ page?: number, perPage?: number, key?: string }} [opts]
+ */
+  function paginateResponse(dataObj, opts = {}) {
+    if (!dataObj || typeof dataObj !== 'object') {
+      throw new TypeError('paginateResponse: dataObj deve essere un oggetto.');
+    }
+
+    // Determina la chiave da paginare (o la prima chiave disponibile)
+    const keys = Object.keys(dataObj);
+    if (keys.length === 0) {
+      return { ...dataObj, page: 0, perPage: 0, total: 0, totalPages: 0 };
+    }
+    const key = opts.key && keys.includes(opts.key) ? opts.key : keys[0];
+
+    const arr = Array.isArray(dataObj[key]) ? dataObj[key] : [];
+    const total = arr.length;
+
+    let page = Number.isInteger(opts.page) && opts.page > 0 ? opts.page : 1;
+    let perPage =
+      Number.isInteger(opts.perPage) && opts.perPage > 0
+        ? opts.perPage
+        : (total || 1);
+
+    const totalPages = total === 0 ? 0 : Math.ceil(total / perPage);
+    if (totalPages > 0 && page > totalPages) page = totalPages;
+
+    const start = totalPages === 0 ? 0 : (page - 1) * perPage;
+    const end = totalPages === 0 ? 0 : Math.min(start + perPage, total);
+
+    // Costruiamo l'oggetto di risposta mantenendo la stessa chiave
+    return {
+      [key]: arr.slice(start, end),
+      page: totalPages === 0 ? 0 : page,
+      perPage,
+      total,
+      totalPages
+    };
+  }
+
   //FUNZIONE PRINCIPALE
   function ssResults(SavedSearch, dynamicFilters) {
     var itemSearchObj = search.load({
@@ -113,6 +158,7 @@ define(["N/search"], function (search) {
   return {
     ssResults: ssResults,
     compressOutput: compressOutput,
+    paginateResponse: paginateResponse,
     checkListFields: checkListFields
   };
 });

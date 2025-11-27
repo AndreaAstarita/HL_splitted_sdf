@@ -109,20 +109,32 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
             return JSON.stringify(responseError)
         }
 
+        function findInternalIdByExternalId(recordType, externalId) {
+            try {
+                const s = search.create({
+                    type: recordType,
+                    filters: [
+                        ['externalid', 'is', externalId]
+                    ],
+                    // non servono colonne: result.id è l'internalId
+                    columns: []
+                });
+
+                const results = s.run().getRange({ start: 0, end: 1 });
+                if (results && results.length > 0) {
+                    // result.id è l’internalId del record
+                    return Number(results[0].id);
+                }
+                return null;
+            } catch (e) {
+                log.error({ title: 'findInternalIdByExternalId error', details: e });
+                return null;
+            }
+        }
+
 
         const post = (requestBody) => {
 
-            var s = search.load({
-                id: "customsearchxxns_bill_put_esempio",
-            });
-
-
-            s.run().each(function (res) {
-                log.debug("res", res)
-                return true;
-            });
-
-            //accettare anche l'update
 
             var response = []
 
@@ -135,6 +147,8 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
 
             var externalId = requestBody["externalid"]
             payload_log["custrecord_xxns_externalid_bill"] = externalId;
+
+            const intId = findInternalIdByExternalId("vendorbill", externalId)
             //custrecord_xxns_internalid_bill
 
             try {
@@ -144,11 +158,11 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
 
                 let objRecord;
                 //Inserire controlli
-                if ("internalid" in requestBody) {
-                    responseError = manageError("internalid", requestBody, payload_log)
+                if (intId != null) {
+                    //responseError = manageError("internalid", requestBody, payload_log)
                     objRecord = record.load({
                         type: 'vendorbill',
-                        id: requestBody["internalid"],
+                        id: intId,
                         isDynamic: true
                     });
                 }
@@ -199,16 +213,9 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
                                 });
                             }
 
-                            // lineeGestite.push(line)
-
-                            //log.debug("line", line)
-
-                            //log.debug("value[z]", value[z])
-                            //log.debug("key", key);
 
                             for (const [k, v] of Object.entries(value[z])) {
-                                // log.debug("k", k)
-                                // log.debug("v", v)
+
                                 if (campiLineaNonGestiti.includes(k)) {
                                     continue
                                 }
@@ -217,7 +224,7 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
                                     sublistId: key,
                                     fieldId: k,
                                     value: v,
-                                    //ignoreFieldChange: true
+
                                 });
                                 log.debug("settato campo " + k + " con valore", v)
                             }
@@ -241,35 +248,17 @@ define(['N/https', 'N/log', 'N/search', 'N/record', 'N/error'],
 
                         var chiave = key;
                         var valore = value;
-                        // if (key == "xxns_ship_status_wms") {
-                        //     chiave = "shipstatus"
-                        // }
-                        //log.debug("key", key);
+
                         objRecord.setValue({
                             fieldId: chiave,
                             value: valore
                         });
                         log.debug("settato campo di testata: " + chiave, valore)
                     }
-                    //log.debug("value", value);
+
                 }
                 log.debug("objRecord", objRecord)
 
-                // Debug: Stampa tutte le linee prima di salvare
-                // log.debug("Verifica linee del bill entry prima del salvataggio:");
-                // for (var i = 0; i < objRecord.getLineCount({ sublistId: 'line' }); i++) {
-                //     var lineData = {};
-
-                //     // Estrai i valori per ogni campo della linea
-                //     lineData['account'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'account', line: i });
-                //     lineData['creditamount'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'creditamount', line: i });
-                //     lineData['debitamount'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'debitamount', line: i });
-                //     lineData['entity'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'entity', line: i });
-                //     lineData['department'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'department', line: i });
-                //     lineData['memo'] = objRecord.getSublistValue({ sublistId: 'line', fieldId: 'memo', line: i });
-
-                //     log.debug("Dati linea " + i + ": ", lineData);
-                // }
 
                 var id = objRecord.save({
                     ignoreMandatoryFields: true
