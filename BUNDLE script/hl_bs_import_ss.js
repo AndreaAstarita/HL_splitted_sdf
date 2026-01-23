@@ -30,7 +30,7 @@ define(['N/log', 'N/search'],
             //TODO: inserire la creazione di tutte le ss necessarie
             var transactionSearchObj = search.create({
                 type: "transaction",
-                settings: [{ "name": "consolidationtype", "value": "ACCTTYPE" }, { "name": "includeperiodendtransactions", "value": "F" }],
+                //settings: [{ "name": "consolidationtype", "value": "ACCTTYPE" }, { "name": "includeperiodendtransactions", "value": "F" }],
                 filters:
                     [
                         ["type", "anyof", "VendBill", "VendCred"],
@@ -290,7 +290,7 @@ define(['N/log', 'N/search'],
                             formula: "CASE   WHEN {subsidiary} LIKE '%Blazewood Limited%'        AND {subsidiary} LIKE '%Ciaobooking SRL%'        AND {subsidiary} LIKE '%HELIUM SRL%'        AND {subsidiary} LIKE '%Parent Company%'   THEN 'ALL'   ELSE     RTRIM(       CASE WHEN {subsidiary} LIKE '%Blazewood Limited%' THEN '6;' ELSE '' END ||       CASE WHEN {subsidiary} LIKE '%Ciaobooking SRL%' THEN '7;' ELSE '' END ||       CASE WHEN {subsidiary} LIKE '%HELIUM SRL%' THEN '2;' ELSE '' END,     ';') END",
                             label: "Subsidiary"
                         }),
-                        search.createColumn({ name: "purchaseunit", label: "Primary Purchase Unit" }),
+                        //search.createColumn({ name: "purchaseunit", label: "Primary Purchase Unit" }),//TODO
                         search.createColumn({ name: "purchasedescription", label: "Purchase Description" }),
                         search.createColumn({ name: "expenseaccount", label: "Expense/COGS Account" }),
                         search.createColumn({ name: "taxschedule", label: "Tax Schedule" })
@@ -491,7 +491,7 @@ define(['N/log', 'N/search'],
             //SS
             var transactionSearchObj = search.create({
                 type: "transaction",
-                settings: [{ "name": "consolidationtype", "value": "ACCTTYPE" }, { "name": "includeperiodendtransactions", "value": "F" }],
+                //settings: [{ "name": "consolidationtype", "value": "ACCTTYPE" }, { "name": "includeperiodendtransactions", "value": "F" }],
                 filters:
                     [
                         ["type", "anyof", "VendBill", "VendCred"],
@@ -576,7 +576,7 @@ define(['N/log', 'N/search'],
             //SS
             var transactionSearchObj = search.create({
                 type: "transaction",
-                settings: [{ "name": "consolidationtype", "value": "ACCTTYPE" }, { "name": "includeperiodendtransactions", "value": "F" }],
+                //settings: [{ "name": "consolidationtype", "value": "ACCTTYPE" }, { "name": "includeperiodendtransactions", "value": "F" }],
                 filters:
                     [
                         ["taxline", "is", "F"],
@@ -879,7 +879,7 @@ define(['N/log', 'N/search'],
                             join: "CUSTRECORD_NEXIL_NUMBFLOW_VEND",
                             label: "[NExIL] Vendor Numbering Flow"
                         }),
-                        search.createColumn({ name: "custentity_2663_payment_method", label: "EFT Bill Payment" })
+                        // search.createColumn({ name: "custentity_2663_payment_method", label: "EFT Bill Payment" })//TODO
                     ]
             });
             // var searchResultCount = vendorSearchObj.runPaged().count;
@@ -898,66 +898,93 @@ define(['N/log', 'N/search'],
             log.debug("newSearchId", newSearchId)
 
             //SS
-            var vendorbillSearchObj = search.create({
-                type: "vendorbill",
-                settings: [{ "name": "consolidationtype", "value": "ACCTTYPE" }, { "name": "includeperiodendtransactions", "value": "F" }],
+            // var vendorbillSearchObj = search.create({
+            //     type: "vendorbill",
+            //     //settings: [{ "name": "consolidationtype", "value": "ACCTTYPE" }, { "name": "includeperiodendtransactions", "value": "F" }],
+            //     filters:
+            //         [
+            //             ["type", "anyof", "VendBill"],
+            //             "AND",
+            //             ["customgl", "is", "F"],
+            //             "AND",
+            //             ["taxline", "is", "F"],
+            //             "AND",
+            //             ["mainline", "is", "F"]
+            //         ],
+            //     columns:
+            //         [
+            //             search.createColumn({ name: "entity", label: "Vendor" }),
+            //             search.createColumn({ name: "trandate", label: "Date" }),
+            //             search.createColumn({ name: "subsidiary", label: "Subsidiary" }),
+            //             search.createColumn({ name: "location", label: "Location" }),
+            //             search.createColumn({ name: "memomain", label: "Memo (Main)" }),
+            //             search.createColumn({ name: "custbody_nexil_numb_flowref", label: "[NExIL] Numbering Flow" }),
+            //             search.createColumn({ name: "custbody_nexil_numb_ftxref", label: "[NExIL] Numbering Flow Transaction" }),
+            //             search.createColumn({ name: "custbody_nexil_numb_seqref", label: "[NExIL] Numbering Sequence" }),
+            //             search.createColumn({ name: "custbody_nexil_eleinv_doctype", label: "[NExIL] Document Type" }),
+            //             search.createColumn({ name: "custbody_nexil_numb_vendorbillrefdate", label: "[NExIL] Vendor Bill Reference Date" }),
+            //             search.createColumn({ name: "custbody_nexil_numb_vendorbillrefnum", label: "[NExIL] Vendor Bill Reference Number" }),
+            //             search.createColumn({ name: "currency", label: "Currency" }),
+            //             search.createColumn({ name: "exchangerate", label: "Exchange Rate" }),
+            //             search.createColumn({ name: "department", label: "Department" }),
+            //             search.createColumn({ name: "account", label: "Account" }),
+            //             search.createColumn({ name: "memo", label: "Memo" }),
+            //             search.createColumn({ name: "taxcode", label: "Tax Item" }),
+            //             search.createColumn({ name: "netamountnotax", label: "imponibile" }),
+            //             search.createColumn({ name: "total", label: "Amount (Transaction Total)" }),
+            //             search.createColumn({ name: "item", label: "Item" }),
+            //             search.createColumn({ name: "quantity", label: "Quantity" }),
+            //             // search.createColumn({ name: "unit", label: "Units" }),
+            //             search.createColumn({ name: "terms", label: "Terms" }),
+            //             search.createColumn({ name: "custbody_nexil_payment_method", label: "[NExIL] Payment Method" })
+            //         ]
+            // });
+            // // var searchResultCount = vendorbillSearchObj.runPaged().count;
+            // // log.debug("vendorbillSearchObj result count", searchResultCount);
+            // // vendorbillSearchObj.run().each(function (result) {
+            // //     // .run().each has a limit of 4,000 results
+            // //     return true;
+            // // });
+
+
+            // vendorbillSearchObj.id = "customsearchxxns_bill_put_esempio";
+            // vendorbillSearchObj.title = "BILL - PUT";
+            // vendorbillSearchObj.isPublic = true;
+            // var newSearchId = vendorbillSearchObj.save();
+
+            // log.debug("newSearchId", newSearchId)
+
+            //SS
+            var customrecordwth_setupSearchObj = search.create({
+                type: "customrecordwth_setup",
                 filters:
                     [
-                        ["type", "anyof", "VendBill"],
-                        "AND",
-                        ["customgl", "is", "F"],
-                        "AND",
-                        ["taxline", "is", "F"],
-                        "AND",
-                        ["mainline", "is", "F"]
+                        ["custrecordwth_active", "is", "T"]
                     ],
                 columns:
                     [
-                        search.createColumn({ name: "entity", label: "Vendor" }),
-                        search.createColumn({ name: "trandate", label: "Date" }),
-                        search.createColumn({ name: "subsidiary", label: "Subsidiary" }),
-                        search.createColumn({ name: "location", label: "Location" }),
-                        search.createColumn({ name: "memomain", label: "Memo (Main)" }),
-                        search.createColumn({ name: "custbody_nexil_numb_flowref", label: "[NExIL] Numbering Flow" }),
-                        search.createColumn({ name: "custbody_nexil_numb_ftxref", label: "[NExIL] Numbering Flow Transaction" }),
-                        search.createColumn({ name: "custbody_nexil_numb_seqref", label: "[NExIL] Numbering Sequence" }),
-                        search.createColumn({ name: "custbody_nexil_eleinv_doctype", label: "[NExIL] Document Type" }),
-                        search.createColumn({ name: "custbody_nexil_numb_vendorbillrefdate", label: "[NExIL] Vendor Bill Reference Date" }),
-                        search.createColumn({ name: "custbody_nexil_numb_vendorbillrefnum", label: "[NExIL] Vendor Bill Reference Number" }),
-                        search.createColumn({ name: "currency", label: "Currency" }),
-                        search.createColumn({ name: "exchangerate", label: "Exchange Rate" }),
-                        search.createColumn({ name: "department", label: "Department" }),
-                        search.createColumn({ name: "account", label: "Account" }),
-                        search.createColumn({ name: "memo", label: "Memo" }),
-                        search.createColumn({ name: "taxcode", label: "Tax Item" }),
-                        search.createColumn({ name: "netamountnotax", label: "imponibile" }),
-                        search.createColumn({ name: "total", label: "Amount (Transaction Total)" }),
-                        search.createColumn({ name: "item", label: "Item" }),
-                        search.createColumn({ name: "quantity", label: "Quantity" }),
-                        search.createColumn({ name: "unit", label: "Units" }),
-                        search.createColumn({ name: "terms", label: "Terms" }),
-                        search.createColumn({ name: "custbody_nexil_payment_method", label: "[NExIL] Payment Method" })
+                        search.createColumn({ name: "custrecordwth_name", label: "WTH - Name" }),
+                        search.createColumn({ name: "custrecordwth_level", label: "WTH - Level Vendor Bill" }),
+                        search.createColumn({ name: "custrecordwth_internalid", label: "WTH - Internal ID" }),
+                        search.createColumn({ name: "custrecordwth_active", label: "WTH - Active " }),
+                        search.createColumn({ name: "custrecordwth_js", label: "WTH - JS" }),
+                        search.createColumn({ name: "custrecordwth_level_je", label: "WTH - Level JE" })
                     ]
             });
-            // var searchResultCount = vendorbillSearchObj.runPaged().count;
-            // log.debug("vendorbillSearchObj result count", searchResultCount);
-            // vendorbillSearchObj.run().each(function (result) {
-            //     // .run().each has a limit of 4,000 results
-            //     return true;
-            // });
 
 
-            vendorbillSearchObj.id = "customsearchxxns_bill_put_esempio";
-            vendorbillSearchObj.title = "BILL - PUT";
-            vendorbillSearchObj.isPublic = true;
-            var newSearchId = vendorbillSearchObj.save();
+            customrecordwth_setupSearchObj.id = "customsearchwth_setup";
+            customrecordwth_setupSearchObj.title = " [WTH] - SET UP";
+            customrecordwth_setupSearchObj.isPublic = true;
+            var newSearchId = customrecordwth_setupSearchObj.save();
 
             log.debug("newSearchId", newSearchId)
+
 
             //SS
             var journalentrySearchObj = search.create({
                 type: "journalentry",
-                settings: [{ "name": "consolidationtype", "value": "ACCTTYPE" }, { "name": "includeperiodendtransactions", "value": "F" }],
+                //settings: [{ "name": "consolidationtype", "value": "ACCTTYPE" }, { "name": "includeperiodendtransactions", "value": "F" }],
                 filters:
                     [
                         ["type", "anyof", "Journal"],
